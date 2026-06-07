@@ -1,0 +1,1949 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <title>솔레이랜드 (Soleil-Land)</title>
+  <style>
+    body {
+      margin: 0; color: #fff; font-family: 'Courier New', monospace;
+      padding: 20px; transition: background 1s ease;
+      min-height: 100vh; box-sizing: border-box; position: relative;
+    }
+    
+    .stage-0,
+    .stage-1,
+    .stage-2,
+    .stage-3,
+    .stage-4,
+    .stage-5,
+    .stage-6 {
+      background: #050505;
+    }
+
+    .rule-summary {
+     display: grid;
+      grid-template-columns: repeat(4, 1fr);
+     gap: 8px;
+      margin-top: 10px;
+     padding: 8px 10px;
+     background: rgba(10, 10, 10, 0.88);
+     border: 1px solid #333;
+     border-radius: 5px;
+      font-size: 12px;
+     color: #aaa;
+    }
+
+    .rule-summary span {
+      text-align: center;
+      line-height: 1.35;
+      border-right: 1px solid #2a2a2a;
+    }
+
+    .rule-summary span:last-child {
+      border-right: none;
+    }
+
+    .rule-summary strong {
+      color: #d9822b;
+      margin-right: 4px;
+    }
+
+    .stage-0 .battle-view-zone {
+      background-image:
+        linear-gradient(135deg, rgba(17,17,17,0.45) 0%, rgba(5,5,5,0.82) 100%),
+        url('images/Stage_0.png');
+    }
+    .stage-1 .battle-view-zone {
+      background-image:
+        linear-gradient(135deg, rgba(36,43,38,0.45) 0%, rgba(13,18,15,0.85) 100%),
+        url('images/Stage_1.png');
+    }
+    .stage-2 .battle-view-zone {
+      background-image:
+        linear-gradient(135deg, rgba(43,34,26,0.50) 0%, rgba(18,14,10,0.88) 100%),
+        url('images/Stage_2.png');
+    }
+    .stage-3 .battle-view-zone {
+      background-image:
+        linear-gradient(135deg, rgba(27,32,43,0.50) 0%, rgba(10,12,18,0.88) 100%),
+        url('images/Stage_3.png');
+    }
+    .stage-4 .battle-view-zone {
+      background-image:
+        linear-gradient(135deg, rgba(51,29,54,0.50) 0%, rgba(20,11,23,0.90) 100%),
+        url('images/Stage_4.png');
+    }
+    .stage-5 .battle-view-zone {
+      background-image:
+        linear-gradient(135deg, rgba(59,17,17,0.52) 0%, rgba(18,5,5,0.92) 100%),
+        url('images/Stage_5.png');
+    }
+    .stage-6 .battle-view-zone {
+      background-image:
+        linear-gradient(135deg, rgba(210,225,235,0.25) 0%, rgba(10,14,20,0.88) 100%),
+        url('images/Stage_6.png');
+    }
+
+    .damage-flash-active { animation: flashEffect 0.25s ease-out; }
+    @keyframes flashEffect {
+      0% { opacity: 1; background-color: rgba(255, 0, 0, 0.35); }
+      100% { opacity: 1; background-color: transparent; }
+    }
+
+    .game-container { max-width: 1300px; margin: 0 auto; display: flex; flex-direction: column; gap: 5px; }
+    h1 { text-align: center; font-size: 24px; margin: 5px 0 10px 0; letter-spacing: 1px; color: #fff; }
+
+    .system-bar {
+      display: flex; justify-content: center; gap: 30px; font-size: 15px;
+      background: rgba(15,15,15,0.7); padding: 10px; border-radius: 4px; border: 1px solid #2a2a2a;
+    }
+    .stage-info { color: #8bb38d; font-weight: bold; }
+    .turn-info { color: #d9822b; font-weight: bold; }
+
+    .battle-view-zone {
+      display: grid; grid-template-columns: 1.1fr 1fr 0.5fr 1fr 1.1fr; gap: 15px;
+      align-items: start; border: 1px solid #222;
+      padding: 20px; border-radius: 8px; min-height: 420px;
+      position: relative; overflow: hidden;
+      background-size: cover; background-position: center; background-repeat: no-repeat;
+    }
+
+    .stat-panel {
+      background: rgba(15, 15, 15, 0.95); border: 2px solid #333; padding: 15px;
+      border-radius: 6px; font-size: 13px; box-sizing: border-box; height: 420px;
+      display: flex; flex-direction: column; transition: opacity 0.5s ease;
+    }
+    .stat-panel h4 { margin: 0 0 10px 0; font-size: 16px; text-align: center; }
+    .player-stat-panel h4 { color: #8bb38d; }
+    .enemy-stat-panel h4 { color: #c96666; }
+    
+    .stat-line { display: flex; justify-content: space-between; margin: 4px 0; color: #ccc; }
+    .hp-bar, .overdrive-bar {
+      width: 100%; height: 10px; background: #111; border-radius: 2px;
+      overflow: hidden; margin: 4px 0 8px 0; border: 1px solid #252525;
+    }
+    .hp-fill { height: 100%; background: #8bb38d; transition: width 0.3s; }
+    .enemy-stat-panel .hp-fill { background: #c96666; }
+    .overdrive-fill { height: 100%; background: #d9822b; transition: width 0.3s; }
+
+    .status-stack-zone {
+      background: rgba(5, 5, 5, 0.6); border: 1px dashed #444; padding: 6px;
+      margin-top: 5px; border-radius: 4px; min-height: 42px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center;
+      overflow-x: hidden; overflow-y: auto; box-sizing: border-box;
+    }
+    .stack-badge {
+      background: #222; border: 1px solid #555; padding: 2px 5px; border-radius: 3px;
+      font-size: 11px; font-weight: bold; display: inline-flex; align-items: center; gap: 3px;
+      max-width: 100%; box-sizing: border-box; white-space: normal; overflow-wrap: anywhere; line-height: 1.25;
+    }
+    .badge-player { border-color: #6d9e70; color: #a1cca3; }
+    .badge-enemy { border-color: #b85c5c; color: #e09292; }
+
+    .passive-scroll-zone, .enemy-passive-scroll-zone {
+      margin-top: auto; padding-top: 8px; border-top: 1px solid #2a2a2a; height: 140px; 
+      overflow-y: auto; font-size: 12.5px; color: #999;
+    }
+    .passive-scroll-zone strong, .enemy-passive-scroll-zone strong { color: #d9822b; display: block; margin-bottom: 4px; }
+    .passive-scroll-zone div, .enemy-passive-scroll-zone span { line-height: 1.4; margin-bottom: 4px; }
+    
+    .character-frame { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 350px; transition: opacity 0.5s ease; }
+    .character-img {
+      width: 100%; height: 300px; display: flex; justify-content: center; align-items: flex-end;
+      background: rgba(255, 255, 255, 0.02); border-radius: 4px;
+    }
+    .character-img img { max-width: 100%; max-height: 260px; object-fit: contain; object-position: bottom; }
+    .character-label { margin-top: 8px; font-size: 13px; color: #888; font-weight: bold; }
+
+    .action-attack { transform: scale(1.1) translateX(40px); filter: brightness(1.2); transition: all 0.15s; }
+    .enemy-frame .action-attack { transform: scale(1.1) translateX(-40px); filter: brightness(1.2); transition: all 0.15s; }
+    .action-damaged { animation: hitShake 0.25s infinite; filter: sepia(1) saturate(5) hue-rotate(-50deg); }
+    
+
+    .finale-cinematic {
+      animation: finalePulse 0.55s ease-in-out;
+      filter: brightness(1.25);
+    }
+
+    @keyframes finalePulse {
+      0% { transform: scale(1); }
+      45% { transform: scale(1.08) translateX(22px); }
+      100% { transform: scale(1); }
+    }
+
+    @keyframes hitShake {
+      0% { transform: translate(3px, 2px); }
+      50% { transform: translate(-3px, -2px); }
+      100% { transform: translate(1px, -1px); }
+    }
+    
+    .action-evade { animation: evadeLeft 0.3s ease-out; }
+    .enemy-frame .action-evade { animation: evadeRight 0.3s ease-out; }
+
+    @keyframes evadeLeft {
+      0% { transform: translateX(0); }
+      50% { transform: translateX(-50px); filter: blur(2px); } 
+      100% { transform: translateX(0); }
+    }
+    @keyframes evadeRight {
+      0% { transform: translateX(0); }
+      50% { transform: translateX(50px); filter: blur(2px); } 
+      100% { transform: translateX(0); }
+    }
+
+    .intent-frame { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; padding-top: 80px; }
+    .intent-circle {
+      font-size: 32px; background: rgba(20, 20, 20, 0.9); border: 2px solid #444; border-radius: 50%;
+      width: 60px; height: 60px; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 8px rgba(0,0,0,0.6);
+    }
+    .intent-label { font-size: 11px; color: #666; margin-top: 6px; font-weight: bold; }
+
+    .battle-log {
+      background: rgba(10, 10, 10, 0.95); border: 2px solid #2a2a2a; padding: 15px;
+      height: 170px; overflow-y: auto; font-size: 13px; border-radius: 6px;
+    }
+    .log-entry { margin: 4px 0; padding-left: 8px; border-left: 3px solid #444; line-height: 1.5; }
+    .log-success { border-color: #8bb38d; color: #8bb38d; }
+    .log-fail { border-color: #c96666; color: #c96666; }
+    .log-info { border-color: #4a90e2; color: #4a90e2; }
+    .log-dice { border-color: #d9822b; color: #d9822b; font-weight: bold; background: rgba(217, 130, 43, 0.1); display: inline-block; padding: 2px 6px; border-radius: 3px; }
+    .log-boss { border-color: #ff4444; color: #ff4444; font-weight: bold; }
+    .log-story { border-color: hsl(0, 0%, 100%); color: hsl(0, 0%, 100%); font-style: italic; }
+
+    .actions { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 15px; }
+    .action-btn {
+      padding: 15px; background: rgba(30, 30, 30, 0.9); border: 2px solid #444; color: #fff;
+      cursor: pointer; border-radius: 4px; font-size: 14px; font-weight: bold; transition: all 0.1s;
+    }
+    .action-btn:hover { background: #222d23; border-color: #8bb38d; }
+    .action-btn:disabled { opacity: 0.15; cursor: not-allowed; border-color: #333 !important; background: #1a1a1a !important; }
+    .ultimate-btn { background: rgba(80, 25, 25, 0.8); border-color: #662222; }
+    .ultimate-btn:hover { background: #662222; border-color: #ff4444; }
+
+    .reward-container {
+      grid-column: span 4; display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px;
+      background: rgba(20, 20, 20, 0.8); padding: 15px; border: 1px dashed #ba7be6; border-radius: 6px;
+    }
+    .reward-card {
+      background: #151515; border: 1px solid #444; padding: 12px; border-radius: 4px; cursor: pointer; text-align: left; transition: border-color 0.2s;
+    }
+    .reward-card:hover { border-color: #ba7be6; background: #1c1521; }
+    .reward-title { font-weight: bold; color: #d1a3f7; margin-bottom: 5px; font-size: 13px; }
+    .reward-desc { font-size: 11px; color: #aaa; line-height: 1.4; }
+
+
+    .story-control-row {
+      grid-column: span 4;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 4px;
+    }
+    .story-next-btn, .story-skip-btn {
+      padding: 18px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 17px;
+      font-weight: bold;
+      transition: all 0.1s;
+    }
+    .story-next-btn.inline-story-btn {
+      grid-column: span 3;
+      min-height: 60px;
+      font-size: 18px;
+    }
+    .story-skip-btn.inline-story-btn {
+      grid-column: span 1;
+      min-height: 60px;
+      font-size: 17px;
+    }
+    .story-next-btn {
+      background: rgba(40, 55, 42, 0.95);
+      border: 2px solid #8bb38d;
+      color: #fff;
+    }
+    .story-next-btn:hover { background: #2f5134; }
+    .story-skip-btn {
+      background: rgba(55, 30, 30, 0.9);
+      border: 2px solid #8a4444;
+      color: #ddd;
+    }
+    .story-skip-btn:hover { background: #5a2525; }
+    .story-disabled-hint {
+      grid-column: span 4;
+      text-align: center;
+      color: #aaa;
+      font-size: 13px;
+      margin-top: -4px;
+    }
+    .battle-log { font-size: 18px; }
+    .log-story {
+      font-size: 18px;
+      line-height: 1.75;
+      padding: 8px 10px;
+      background: rgba(255, 255, 255, 0.035);
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body class="stage-0" id="gameBody">
+  
+  <div class="game-container">
+    <h1>🏰 솔레이랜드 (Soleil-Land)</h1>
+    
+    <div class="system-bar">
+      <div class="stage-info" id="stageInfo">장 <span id="stageCount">0</span></div>
+      <div class="turn-info">턴 <span id="turnCount">1</span> | <span id="turnStatus">서사 흐름 관측 중</span></div>
+    </div>
+    
+    <div class="battle-view-zone">
+      <div class="stat-panel player-stat-panel">
+        <h4>🧙 미상 스탯</h4>
+        <div class="stat-line"><span>체력</span> <span id="playerHp">100/100</span></div>
+        <div class="hp-bar"><div class="hp-fill" id="playerHpBar" style="width: 100%"></div></div>
+        
+        <div class="stat-line"><span>오버드라이브</span> <span id="playerOverdrive">0%</span></div>
+        <div class="overdrive-bar"><div class="overdrive-fill" id="playerOverdriveBar" style="width: 0%"></div></div>
+        
+        <div class="stat-line"><span>⚔️ 공격력</span> <span id="pAtkRange">15 - 25</span></div>
+        <div class="stat-line"><span>🛡️ 방어력</span> <span id="pDefRange">7 - 13</span></div>
+        <div class="stat-line"><span>💨 회피력</span> <span id="pEvaRange">10 - 20</span></div>
+        <div class="stat-line"><span>⚡ 속도(최대 20)</span> <span id="playerSpd">15</span></div>
+
+        <div class="status-stack-zone" id="playerStackZone">
+          <span class="stack-badge badge-player">🛡️ 정상 진입</span>
+        </div>
+
+        <div class="passive-scroll-zone">
+          <strong>📜 미상의 패시브 (최대 4개)</strong>
+          <div id="pPassiveList"></div>
+        </div>
+      </div>
+
+      <div class="character-frame" id="playerFrame">
+        <div class="character-img">
+          <img id="playerImg" src="images/Misang.png" alt="미상" onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'100\' height=\'100\'><rect width=\'100\' height=\'100\' fill=\'%23333\'/><text x=\'50%\' y=\'50%\' dominant-baseline=\'middle\' text-anchor=\'middle\' fill=\'white\' font-size=\'30\'>🧙</text></svg>'">
+        </div>
+        <div class="character-label">미상 (주인공)</div>
+      </div>
+
+      <div class="intent-frame">
+        <div class="intent-circle" id="enemyAction">❓</div>
+        <div class="intent-label">요괴의 의도</div>
+      </div>
+
+      <div class="character-frame enemy-frame" id="enemyFrame">
+        <div class="character-img" id="enemyImgContainer">
+          <img id="enemyImg" src="images/Default-enemy.jpg" alt="요괴" onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'100\' height=\'100\'><rect width=\'100\' height=\'100\' fill=\'%23522\'/><text x=\'50%\' y=\'50%\' dominant-baseline=\'middle\' text-anchor=\'middle\' fill=\'white\' font-size=\'30\'>👹</text></svg>'">
+        </div>
+        <div class="character-label" id="enemyNameLabel">오브젝트</div>
+      </div>
+
+      <div class="stat-panel enemy-stat-panel" id="enemyStatPanel">
+        <h4 id="enemyName">보스 스탯</h4>
+        <div class="stat-line"><span>체력</span> <span id="enemyHp">--/--</span></div>
+        <div class="hp-bar"><div class="hp-fill" id="enemyHpBar" style="width: 0%"></div></div>
+        
+        <div class="stat-line"><span>⚔️ 공격력</span> <span id="enemyAtk">0</span></div>
+        <div class="stat-line"><span>🛡️ 방어력</span> <span id="enemyDef">0</span></div>
+        <div class="stat-line"><span>💨 회피력</span> <span id="enemyEva">0</span></div>
+        <div class="stat-line"><span>⚡ 속도</span> <span id="enemySpd">0</span></div>
+
+        <div class="status-stack-zone" id="enemyStackZone">
+          <span class="stack-badge badge-enemy">⚠️ 미식별</span>
+        </div>
+
+        <div class="enemy-passive-scroll-zone">
+          <strong>⚠️ 패시브</strong>
+          <span id="enemyPassive">세계의 부조리: 고정된 관측 틀을 유지합니다.</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="battle-log" id="battleLog"></div>
+
+    <div class="rule-summary">
+      <span><strong>⚔️ 공격</strong> 위력만큼 피해</span>
+      <span><strong>🛡️ 방어</strong> 위력만큼 피해 감소</span>
+      <span><strong>💨 회피</strong> 적의 공격 회피 시 속도 증가</span>
+      <span><strong>🔥 비기</strong> 충전 후 강력한 고정 피해</span>
+    </div>
+
+    <div class="actions" id="actionPanel"></div>
+  </div>
+
+  <script>
+    // 상태 객체 구조화
+    let gameState = {
+      player: { 
+        hp: 100, maxHp: 100, overdrive: 0, spd: 15, 
+        baseAtk: [15, 25], baseDef: [7, 13], baseEva: [10, 20],
+        passives: []
+      },
+      enemy: { hp: 100, maxHp: 100, atk: [0,0], def: [0,0], eva: [0,0], spd: 0 },
+      stage: 0, turn: 1, enemyAction: null, battlePhase: 'prepare',
+      favor: 0, meditation: 0, chargeTurn: 0, bossPhase: 1,
+      weaknessInsightUsedStage2: false, weaknessInsightUsedStage3: false,
+      jealousyAesthetics: false, fauvismTriggered: false,
+      smokeStack: 0, halfHpDialogueTriggeredStage5: false,
+      finalEventTriggered: false, finalFinisherReady: false,
+      tutorialTurn4Boosted: false,
+      pendingPassive: null 
+    };
+
+    let storyState = {
+      active: false,
+      lines: [],
+      index: 0,
+      callback: null
+    };
+
+    // 스테이지 데이터 (매직 넘버(기믹 임계점)를 객체 안으로 이동)
+    const stagesData = {
+      0: { 
+        name: '솔레이랜드 진입', img: 'Default-enemy.jpg', 
+        hp: 1, atk: [0,0], def: [0,0], eva: [0,0], spd: 0, 
+        passive: '시나리오 오프닝 구간입니다.', 
+        dialogue: ['미상: "오랜 친구가 사라졌다. 폐장된 놀이공원 솔레이랜드, 그곳에서 사라진 지 일주일이 넘었을 것이다. 나는 그를 찾기 위해 안으로 들어갔다."', 
+        '미상: "잠겼지만 부술 수 있겠어."'] 
+      },
+      1: { 
+        name: '매우 평범한 소녀', img: 'Mari.png', 
+        hp: 100, atk: [15,15], def: [15,15], eva: [15,15], spd: 20, 
+        passive: '친절한 안내원: 미상의 행동 위력을 전부 15로 고정합니다.<br>약점 간파: "매우 평범한" 간파 기술, 미상이 회피하고 마리가 공격하면 특별한 일이 일어날지도?<br>여정의 고통: 턴 종료 시 체력이 5 감소합니다.', 
+        dialogue: ['새까만 밤하늘이 기묘한 보랏빛 밤하늘로 변하고, 주변에 퍼레이드 조명이 켜지며 기괴한 인형들이 사방을 둘러싼다.', 
+        '마리: "처음 보는 얼굴이네? 아직 개장하지도 않았는데. 나는 마리, 여기 솔레이랜드의 안내원이야. 잘 부탁해."', 
+        '미상: "주변에 피 묻은 인형탈과 같이 있으면서 잘도 말하네."', '마리: "너도 알다시피 여기가 평범한 놀이공원이 아니란 거 알잖아?"', 
+        '마리: "아무튼! 나는 네가 핏덩어리가 되기 전에 싸우는 방법을 알려주려고 이렇게 찾아왔어. 친구, 이름은 뭐야?"', 
+        '미상: "인형들 때문에 맞춰줄 수 밖에 없겠어."',
+        '미상: "미상이라고 불러. 자, 어디 한번 해보자고."'] 
+      },
+      2: { 
+        name: '때리면 아파요', img: 'RabbitDoll.png', 
+        hp: 160, atk: [10,15], def: [10,10], eva: [10,12], spd: 10, 
+        persistenceThreshold: 32, // 기믹 발동 체력
+        passive: '폭력 내성: 미상의 공격 피해를 상시 10만큼 경감합니다.<br>뒤틀린 끈기: 체력 20% 이하 시 공격력 50 고정 후 무조건 공격만 강행합니다.', 
+        dialogue: ['마리가 인형들과 함께 자취를 감추고, 미상은 앞으로 나아갔다.',
+        '회전목마의 음악 소리가 기분 나쁘게 늘어지는 곳에서, 해맑게 웃는 토끼 인형이 다가온다.', 
+        '때리면 아파요: "하하! 새로운 손님이네? 반가워, 너무 반가워서 숨이 막힐 것 같아..."', 
+        '때리면 아파요: "하지만 우리 친구, 영업은 끝났어. 슬슬 돌아갈 시간이야."', 
+        '미상: "돌아갈 거라면 여기로 오지 않았겠지."'] 
+      },
+      3: { 
+        name: '앙상한 늑대', img: 'Skinny_Wolf.png', 
+        hp: 200, atk: [9,20], def: [8,14], eva: [8,18], spd: 14, 
+        enrageThreshold: 100, // 기믹 발동 체력
+        passive: '여정의 고통: 턴 종료 시 스스로 체력이 10 감소합니다.<br>광폭화: 체력 50% 이하 시 투지 또는 포비즘 상태로 진입합니다.', 
+        dialogue: ['회전목마를 지나 더 깊은 곳으로 가자, 황혼의 붉은 그림자 속에서 갈비뼈가 훤히 드러난 늑대가 으르렁거리고 있다. 채워지지 않는 열망과 굶주림이 광장에 가득하다.', 
+        '앙상한 늑대: "크르르... 부족해. 아무리 채워도, 아무리 삼켜도 속이 텅 비어 있어...!"', 
+        '미상: "배가 가죽만 남았군. 그렇게 굶주려 있으니 눈에 뵈는 게 없는 건가?"', 
+        '앙상한 늑대: "너도 뭔가를 원해서 여기까지 온 거잖아? 너의 살갗을 잘근잘근 씹어주지!"', 
+        '미상: "미안하지만 나도 내 몸 하나 건사하기 바쁜 상태라서 말이지."'] 
+      },
+      4: { 
+        name: '매우 닿을 수 있는 허상', img: 'Mari_magical.png', 
+        hp: 360, atk: [5,25], def: [13,21], eva: [19,25], spd: 15, 
+        phaseTwoThreshold: 180, // 페이즈 전환 체력
+        impastoDamage: 50, // 필살기 고정 위력
+        passive: '레트랑제: 진입 시 속도가 15로 강제 초기화됩니다.<br>작은 망설임: 이전 호감도 수치만큼 보스의 모든 위력이 영구적으로 감소합니다.<br>여정의 고통: 턴 종료 시 체력 -5<br>밑그림 준비: 필살기를 준비하려고 합니다.', 
+        dialogue: ['앙상한 늑대가 남긴 핏빛 물감을 따라 도달한 곳은 무대 중심부. 찬란했던 꿈들이 좌절되어 기괴하게 얽혀 있는 허상의 공간이다. 그리고 그 중심에 마리가 마법소녀의 형상으로 미상을 기다리고 있다.',
+        '마리: "또 만났네, 미상. 여기까지 올 줄은 몰랐어."', 
+        '미상: "거대한 붓이랑 물감 투성이 드레스는 네 취향이야?"', 
+        '마리: "이게 내 본모습이야. 솔레이랜드에 갇혀, 미래에 좌절한 예술가의 망령."', 
+        '미상: "안내원 노릇을 하던 때와는 눈빛이 완전히 다르군. 제대로 막아볼 생각인가보네."', 
+        '마리: "그때는 룰을 알려주던 다정한 허상이었을 뿐이니까. 하지만 지금은 아니야. 모든 일은 언젠가 끝이 나. 그게 의도한 것이든 아니든."', 
+        '미상: "적어도 지금은 아니야. 짧은 시간이었지만 쌓아둔 경험이 있으까."'] 
+      },
+      5: { 
+        name: '붉은 연기', img: 'Red_Smoke.png', 
+        hp: 180, atk: [20,30], def: [15,20], eva: [0,30], spd: 15, 
+        passive: '지금의 시원함: 턴 종료 시 불길한 연기 10 부여 (20 이상 시 맹독화)<br>여정의 고통: 턴 종료 시 체력 -15<br>사라짐: 피격 시 체력 -10, 회피력 +2', 
+        dialogue: [
+          '서서히 사방이 어두워지며 몽환적이면서도 불길한 붉은 안개가 화면 가득 채워진다. 연기 사이로 드러난 그의 손은 병자처럼 앙상하게 말라비틀어져 있다.',
+          '마리가 떠난 자리에 찾아온 것은 지독한 어스름이다. 앙상한 손을 가만히 모은 채, 싸울 의지조차 보이지 않는 온순한 요괴가 미상의 앞길을 기만적으로 가로막는다.',
+          '붉은 연기: "콜록... 더는 나아가지 말게, 소년. 이 연기는 자네의 숨통을 기어이 집어삼킬 걸세..."',
+          '미상: "당신은 또 누구지? 온몸이 연기투성이잖아. 게다가... 손이 왜 그렇게 앙상한 거지?"',
+          '붉은 연기: "이 연기는 이곳에 정착한 자들이 흘린 눈물이자 안락한 무덤이지. 여기 가만히 멈춰 서서 숨을 들이쉬게나. 고통도, 차가운 현실도 전부 잊게 해줄 테니."',
+          '미상: "달콤한 제안이군. 하지만 난 멈출 수 없어. 친구를 찾아야 하고, 이 닫힌 공간을 나가야만 해."',
+          '붉은 연기: "그 친구가 누구인지는 알고 있나? 이 너머에는 자네가 결코 감당할 수 없는 지독한 진실이 얼어붙어 있네. 차라리 여기서 눈을 감는 게 행복할지도 몰라."'
+        ] 
+      },
+      6: {
+        name: '눈보라 너머', img: 'Misang_blizzard.png',
+        hp: 600, atk: [20,30], def: [15,20], eva: [10,20], spd: 25,
+        phaseTwoThreshold: 360,
+        phaseThreeThreshold: 180,
+        finalEventThreshold: 60,
+        passive: '뒤틀린 해방 - 나태: 턴 종료 시 체력 +5, 속도 -1<br>누군가의 기량: 자신의 속도가 미상보다 높을 경우 속도 차만큼 모든 위력 증가<br>약점 자르기: 공격 적중 시 피해 +10<br>여정의 고통: 턴 종료 시 체력 -30',
+        dialogue: [
+          '솔레이랜드의 태양이 완전히 저물고, 화면 전체가 지독한 흑백의 화이트아웃 눈보라로 뒤덮인다.',
+          '출구 바로 앞, 마침내 이 기괴한 낙원의 진짜 주인과 마주합니다. 모든 것을 포기하고 타락해 버린 미상 자신의 망령이었다.',
+          '눈보라 너머: "솔레이랜드를 나가면 다시 돌아올 수 없을지도 몰라. 다시 돌아온다고 해도 지금까지의 추억은 모두 잊어버리겠지. 떠나겠다면 덤벼봐."',
+          '미상: "좋아. 그 끝에 뭐가 있는지, 내가 직접 확인하겠어."',
+          '눈보라 너머 & 미상: "자, 시작해보자고."'
+        ]
+      }
+    };
+
+    const actionIcons = { attack: '⚔️', defend: '🛡️', evade: '💨', ultimate: '🔥' };
+    const actionNames = { attack: '공격', defend: '방어', evade: '회피', ultimate: '비기' };
+
+    function hasPlayerPassive(id) {
+      return gameState.player.passives.some(p => p.id === id);
+    }
+
+    function getUltimateButtonLabel() {
+      if (gameState.stage === 6 && gameState.finalEventTriggered) return '🔥 비기 - 방황의 마침표';
+      if (hasPlayerPassive('impasto_replica')) return '✨ 임파스토 - 레플리카';
+      return '🔥 비기';
+    }
+
+    function rollDice(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
+
+    function addLog(message, type = 'info') {
+      const log = document.getElementById('battleLog');
+      const entry = document.createElement('div');
+      entry.className = `log-entry log-${type}`;
+      entry.innerHTML = message;
+      log.appendChild(entry);
+      log.scrollTop = log.scrollHeight;
+    }
+
+    function triggerFlash() {
+      const b = document.getElementById('gameBody');
+      b.classList.remove('damage-flash-active');
+      void b.offsetWidth;
+      b.classList.add('damage-flash-active');
+    }
+
+    // 통합된 애니메이션 컨트롤러
+    function playCharacterAction(target, actionType, duration = 600) {
+      const frame = document.getElementById(target === 'player' ? 'playerFrame' : 'enemyFrame');
+      if (!frame) return;
+
+      frame.classList.remove('action-attack', 'action-damaged', 'action-evade', 'finale-cinematic');
+      void frame.offsetWidth; // 강제 리플로우로 애니메이션 리셋
+
+      if (target === 'player') updatePlayerSprite(actionType);
+      else updateEnemySprite(actionType);
+
+      if (['attack', 'ultimate', 'detectionAttack', 'Sattack', 'impasto'].includes(actionType)) {
+        frame.classList.add('action-attack');
+        setTimeout(() => frame.classList.remove('action-attack'), 200);
+      } else if (actionType === 'damaged') {
+        frame.classList.add('action-damaged');
+        setTimeout(() => frame.classList.remove('action-damaged'), 250);
+      } else if (actionType === 'evade') {
+        frame.classList.add('action-evade');
+        setTimeout(() => frame.classList.remove('action-evade'), 300);
+      }
+
+      // 일정 시간 후 기본 자세로 복귀
+      if (actionType !== 'idle') {
+        setTimeout(() => {
+          if (target === 'player') updatePlayerSprite('idle');
+          else updateEnemySprite('idle');
+        }, duration);
+      }
+    }
+
+    function updatePlayerSprite(actionType) {
+      const imgElem = document.getElementById('playerImg');
+      if (!imgElem) return;
+      const spriteMap = {
+        idle: 'Misang.png', attack: 'Misang_attack.png', defend: 'Misang_defense.png',
+        defense: 'Misang_defense.png', evade: 'Misang_evade.png', damaged: 'Misang_damaged.png',
+        ultimate: 'Misang_attack.png', detectionAttack: 'Misang_detectionAttack.png',
+        wanderReveal: 'Misang_wander_end_02_reveal.png', wanderUnsheath: 'Misang_wander_end_03_unsheath.png', wanderSlash: 'Misang_wander_end_04_slash.png'
+      };
+      imgElem.src = `images/${spriteMap[actionType] || spriteMap.idle}`;
+    }
+
+    function updateEnemySprite(actionType) {
+      if (gameState.stage === 0) return;
+
+      const imgElem = document.getElementById('enemyImg');
+      const baseMap = { 
+        1: 'Mari', 
+        2: 'RabbitDoll', 
+        3: 'Skinny_Wolf', 
+        4: 'Mari_magical', 
+        5: 'Red_Smoke',
+        6: 'Misang_blizzard'
+      };
+      const baseName = baseMap[gameState.stage];
+
+      // 때리면 아파요: 뒤틀린 끈기 중에는 일반 공격 이미지를 특수 공격 이미지로 대체합니다.
+      if (gameState.stage === 2 && gameState.enemy.persistenceActive && actionType === 'attack') {
+        actionType = 'Sattack';
+      }
+
+      // 허상 마리: 임파스토 예고 상태(💥)에서 실제 공격 애니메이션이 호출되면 임파스토 발사 이미지로 대체합니다.
+      // 이 방식이면 미상이 공격/방어/회피/비기 중 무엇을 골라도 마리의 공격 연출이 일관되게 임파스토로 표시됩니다.
+      if (
+        gameState.stage === 4 &&
+        actionType === 'attack' &&
+        document.getElementById('enemyAction').textContent === '💥'
+      ) {
+        actionType = 'impasto';
+      }
+
+      // 명상 중에는 기본 스탠딩 자체를 명상 이미지로 유지합니다.
+      if (actionType === 'idle') {
+        if (gameState.stage === 4 && gameState.meditation > 0) {
+          imgElem.src = 'images/Mari_magical_meditation.png';
+        } else {
+          imgElem.src = `images/${stagesData[gameState.stage].img}`;
+        }
+        return;
+      }
+
+      if (gameState.stage === 4) {
+        if (actionType === 'meditation') {
+          imgElem.src = 'images/Mari_magical_meditation.png';
+          return;
+        }
+
+        if (actionType === 'impasto') {
+          imgElem.src = 'images/Mari_magical_impasto.png';
+          return;
+        }
+      }
+
+      if (gameState.stage === 1 && actionType === 'damaged') return;
+
+      imgElem.src = `images/${baseName}_${actionType}.png`;
+    }
+
+    function renderStoryControls() {
+      const panel = document.getElementById('actionPanel');
+      const progress = storyState.lines.length > 0 ? `${Math.min(storyState.index + 1, storyState.lines.length)} / ${storyState.lines.length}` : '';
+      panel.innerHTML = `
+        <button class="story-next-btn inline-story-btn" onclick="advanceStoryLine()">▶ 진행하기 <span style="font-size:13px; color:#cfd8cf; margin-left:8px;">${progress}</span></button>
+        <button class="story-skip-btn inline-story-btn" onclick="skipStoryLines()">⏩ Skip</button>
+      `;
+    }
+
+    function finishStorySequence() {
+      const callback = storyState.callback;
+      storyState.active = false;
+      storyState.lines = [];
+      storyState.index = 0;
+      storyState.callback = null;
+      renderActionButtons();
+      updateUI();
+      if (callback) callback();
+    }
+
+    function advanceStoryLine() {
+      if (!storyState.active) return;
+      if (storyState.index < storyState.lines.length) {
+        addLog(storyState.lines[storyState.index], 'story');
+        storyState.index++;
+        renderStoryControls();
+        return;
+      }
+      finishStorySequence();
+    }
+
+    function skipStoryLines() {
+      if (!storyState.active) return;
+      addLog('⏩ 스토리를 건너뛰었습니다.', 'info');
+      finishStorySequence();
+    }
+
+    function printDialogueSequentially(lines, callback, options = {}) {
+      if (!lines || lines.length === 0) {
+        if (callback) callback();
+        return;
+      }
+
+      gameState.battlePhase = 'resolve';
+      const manualMode = options.manual === true;
+
+      if (manualMode) {
+        storyState.active = true;
+        storyState.lines = lines;
+        storyState.index = 0;
+        storyState.callback = callback;
+        renderStoryControls();
+        advanceStoryLine();
+        return;
+      }
+
+      // 전투 도중 출력되는 대사/시스템 지문은 버튼 입력 없이 빠르게 흘러가게 처리합니다.
+      setButtonsEnabled(false);
+      let index = 0;
+      function nextLine() {
+        if (index < lines.length) {
+          addLog(lines[index], 'story');
+          index++;
+          setTimeout(nextLine, 230);
+        } else {
+          if (callback) callback();
+        }
+      }
+      nextLine();
+    }
+
+    function setButtonsEnabled(enabled) {
+      const buttons = document.querySelectorAll('#actionPanel .action-btn');
+      buttons.forEach(btn => {
+        if (storyState.active) {
+          btn.disabled = true;
+          return;
+        }
+        if (btn.id === 'ultimateBtn' && enabled) {
+          btn.disabled = (gameState.player.overdrive < 100);
+        } else {
+          btn.disabled = !enabled;
+        }
+      });
+    }
+
+    // 적 패시브 변경
+    function getEnemyPassiveText() {
+      const current = stagesData[gameState.stage];
+      if (!current) return '';
+
+      if (gameState.stage === 2) {
+        if (gameState.enemy.persistenceActive) {
+          return '폭력 내성: 미상의 공격 피해를 상시 10만큼 경감합니다.<br>뒤틀린 끈기: 체력 20% 이하로 무너져 고정 위력 50의 공격만 강행합니다.';
+        }
+        return current.passive;
+      }
+
+      if (gameState.stage === 3) {
+        if (gameState.fauvismTriggered) {
+          return '광폭화 - 포비즘: 속도 +3, 공격력 +10, 주고받는 피해 200%.<br>여정의 고통 무효화: 대상이 <질투의 미학 🎨>을 가진 상태에서는 턴 종료 체력 감소를 받지 않습니다.';
+        }
+        if (gameState.enemy.enraged) {
+          return '광폭화 - 투지: 속도 +2, 공격력 +7. 공격적인 행동 패턴으로 전환합니다.<br>여정의 고통: 턴 종료 시 스스로 체력이 10 감소합니다.';
+        }
+        return current.passive;
+      }
+
+      if (gameState.stage === 4) {
+        let text = '레트랑제: 진입 시 속도가 15로 강제 초기화됩니다.<br>작은 망설임: 이전 호감도 수치만큼 보스의 모든 위력이 영구적으로 감소합니다.';
+        text += '<br>여정의 고통: 턴 종료 시 체력 -5';
+        if (gameState.bossPhase === 2) {
+          text += '<br>임파스토 루프: 명상 2스택 후 속도 차이에 따라 위력이 변하는 필살기를 사용합니다.';
+          text += '<br>명상 상태: 아무런 행동을 하지 않습니다. 받는 피해 -50%, 피격시 상대에게 속도 +1.';
+        } else {
+          text += '<br>밑그림 준비: 필살기를 준비하려고 합니다.';
+        }
+        if (gameState.enemy.magicOverheated) {
+          text += '<br>마력 과열: 임파스토 사용 후 추가. 이후 명상 중 피격 시 받는 피해가 200% 증가합니다.';
+        }
+        return text;
+      }
+
+      if (gameState.stage === 5) {
+        let text = `지금의 시원함: 턴 종료 시 불길한 연기 10 부여. 불길한 연기가 20 미만일 경우, 스택만큼 체력 회복. 현재 스택 ${gameState.smokeStack}.`;
+        text += '<br>여정의 고통: 턴 종료 시 체력 -15<br>사라짐: 피격 시 체력 -10, 회피력 +2';
+        if (gameState.smokeStack >= 20) {
+          text += `<br>강렬한 고통: 불길한 연기가 20 이상일 경우 체력을 회복하지 않고 ${gameState.smokeStack}만큼 체력 피해.`;
+        }
+        return text;
+      }
+
+      if (gameState.stage === 6) {
+        if (gameState.finalEventTriggered) {
+          return '방황의 마침표: 마지막 결착만 남았습니다.<br>눈보라 너머의 체력이 20%까지 되돌아왔지만, 미상의 비기가 최종 결착기로 변화했습니다.';
+        }
+        if (gameState.bossPhase === 3) {
+          return '뒤틀린 해방 - 분노: 턴 종료 시 공격력 +10, 속도 15 고정<br>미상이었던 요괴의 기량: 자신의 속도가 높으면 속도 차만큼 위력 증가<br>거센 눈보라: 턴 종료 시 양쪽 체력 -20<br>미상의 열망: 미상 체력 1 미만 불가, 미상이 주는 피해 100% 증가';
+        }
+        if (gameState.bossPhase === 2) {
+          return '뒤틀린 해방 - 오만: 턴 종료 시 체력 +10, 수비력 +5, 회피력 +3, 속도 15 고정<br>누군가의 기량: 자신의 속도가 높으면 모든 위력 +1<br>거센 눈보라: 턴 종료 시 양쪽 체력 -10';
+        }
+        return current.passive;
+      }
+
+      return current.passive;
+    }
+
+    function refreshEnemyPassiveText() {
+      const passiveBox = document.getElementById('enemyPassive');
+      if (passiveBox) passiveBox.innerHTML = getEnemyPassiveText();
+    }
+
+    // 스택관리
+    function drawStatusStacks() {
+      const pZone = document.getElementById('playerStackZone');
+      const eZone = document.getElementById('enemyStackZone');
+      
+      let pHtml = `<span class="stack-badge badge-player">⚡ SPD: ${gameState.player.spd}</span>`;
+      if (gameState.favor > 0 && (gameState.stage === 1 || gameState.stage === 4)) {
+        pHtml += `<span class="stack-badge badge-player">❤️ 호감도: ${gameState.favor}</span>`;
+      }
+      if (gameState.jealousyAesthetics) pHtml += `<span class="stack-badge badge-player" style="border-color:#ff4444; color:#ff8888;">🎨 질투의 미학</span>`;
+      pZone.innerHTML = pHtml;
+
+      if (gameState.smokeStack > 0) {
+         let smokeColor = gameState.smokeStack >= 20 ? "#ff4444" : "#ba7be6";
+         pHtml += `<span class="stack-badge badge-player" style="border-color:${smokeColor}; color:${smokeColor};">🌫️ 불길한 연기: ${gameState.smokeStack}</span>`;
+      }
+      pZone.innerHTML = pHtml;
+
+      let eHtml = '';
+      if (gameState.stage === 0) {
+        eHtml = `<span class="stack-badge badge-enemy">❓ 미식별 오브젝트</span>`;
+      } else {
+        if (gameState.meditation > 0) eHtml += `<span class="stack-badge badge-enemy">🔮 명상: ${gameState.meditation}</span>`;
+        if (gameState.stage === 4 && gameState.enemy.magicOverheated) {
+          eHtml += `<span class="stack-badge badge-enemy" style="background:#4b1b5f;">🔥 마력 과열: 명상 피격 피해 +200%</span>`;
+        }
+        if (gameState.stage === 2 && gameState.enemy.persistenceActive) eHtml += `<span class="stack-badge badge-enemy" style="background:#401111;">🚨 뒤틀린 끈기</span>`;
+        if (gameState.stage === 3 && gameState.enemy.enraged) {
+          eHtml += gameState.fauvismTriggered ? `<span class="stack-badge badge-enemy" style="background:#5c134f;">🚨 포비즘 폭주</span>` : `<span class="stack-badge badge-enemy" style="background:#401111;">🚨 투지 광폭</span>`;
+        }
+        if (gameState.stage === 4 && gameState.bossPhase === 2) eHtml += `<span class="stack-badge badge-enemy" style="background:#521457;">🚨 필살기 루프 전개</span>`;
+        if (gameState.stage === 5) eHtml += `<span class="stack-badge badge-enemy" style="background:#521414;">🦴 사라짐 (피격 피해 +10, 회피력 +2)</span>`;
+        if (gameState.stage === 6) {
+          if (gameState.finalEventTriggered) eHtml += `<span class="stack-badge badge-enemy" style="background:#321d42;">🔥 방황의 마침표 대기</span>`;
+          else if (gameState.bossPhase === 3) eHtml += `<span class="stack-badge badge-enemy" style="background:#5c1414;">🔥 3페이즈: 분노 / 미상의 열망</span>`;
+          else if (gameState.bossPhase === 2) eHtml += `<span class="stack-badge badge-enemy" style="background:#1c335c;">❄️ 2페이즈: 오만 / 거센 눈보라</span>`;
+          else eHtml += `<span class="stack-badge badge-enemy" style="background:#283042;">❄️ 1페이즈: 나태 / 여정의 고통</span>`;
+        }
+        if (!eHtml) eHtml = `<span class="stack-badge badge-enemy">⚙️ 정상 상태</span>`;
+      }
+      eZone.innerHTML = eHtml;
+
+      const pList = document.getElementById('pPassiveList');
+      pList.innerHTML = `<div style="color:#8bb38d;">• 래피드 어벌리티: 속도 편차 비례 위력 가산</div>`;
+      gameState.player.passives.forEach(pas => {
+        pList.innerHTML += `<div style="color:#ba7be6;">• ${pas.name}: ${pas.effectText}</div>`;
+      });
+    }
+
+    function changeStageVisuals() {
+      document.getElementById('gameBody').className = `stage-${gameState.stage}`;
+      const current = stagesData[gameState.stage];
+      
+      document.getElementById('stageCount').textContent = gameState.stage;
+      document.getElementById('enemyName').textContent = current.name + " 스탯";
+      document.getElementById('enemyNameLabel').textContent = current.name;
+      document.getElementById('enemyPassive').innerHTML = getEnemyPassiveText();
+      document.getElementById('enemyImg').src = `images/${current.img}`;
+
+      const enemyFrame = document.getElementById('enemyFrame');
+      const enemyStatPanel = document.getElementById('enemyStatPanel');
+      if (gameState.stage === 0) {
+        enemyFrame.style.opacity = '0';
+        enemyStatPanel.style.opacity = '0';
+      } else {
+        enemyFrame.style.opacity = '1';
+        enemyStatPanel.style.opacity = '1';
+      }
+    } 
+    
+    function startTurnDialogue() {
+      if (gameState.stage === 1) {
+        let lines = [];
+        if (gameState.turn === 1) lines.push('마리: "자, 이제 공격해봐."');
+        else if (gameState.turn === 2) lines.push('마리: "이제 공격을 막아봐. 피해를 적당히 받으려면 필요해."');
+        else if (gameState.turn === 3) lines.push('마리: "내 공격을 피해봐."');
+        else if (gameState.turn === 4) {
+          if (!gameState.tutorialTurn4Boosted) {
+            lines.push('마리는 알 수 없는 주문을 외웠다.');
+            lines.push('미상의 체력을 모두 회복하고 오버드라이브가 가득 차오른다.');
+            gameState.player.hp = gameState.player.maxHp;
+            gameState.player.overdrive = 100;
+            gameState.tutorialTurn4Boosted = true;
+            updateUI();
+          }
+
+          lines.push('마리가 검지손가락을 까딱거리며 비기 사용을 유도한다.');
+        }
+        printDialogueSequentially(lines, () => {
+          gameState.battlePhase = 'prepare';
+          setButtonsEnabled(true); 
+        });
+      } else {
+        gameState.battlePhase = 'prepare';
+        setButtonsEnabled(true);
+      }
+    }
+
+    function initStage() {
+      const current = stagesData[gameState.stage];
+      gameState.enemy = { 
+        hp: current.hp, maxHp: current.hp,
+        atk: [...current.atk], def: [...current.def], eva: [...current.eva], spd: current.spd,
+        persistenceActive: false, enraged: false, magicOverheated: false
+      };
+      gameState.turn = 1;
+      gameState.chargeTurn = 0;
+      gameState.bossPhase = 1;
+      gameState.meditation = 0;
+      if (gameState.stage === 5) {
+        gameState.smokeStack = 0;
+        gameState.halfHpDialogueTriggeredStage5 = false;
+      }
+      if (gameState.stage === 6) {
+        gameState.finalEventTriggered = false;
+        gameState.finalFinisherReady = false;
+        gameState.bossPhase = 1;
+      }
+      gameState.battlePhase = 'resolve'; 
+
+      if (gameState.stage === 1) {
+        gameState.player.baseAtk = [15, 15];
+        gameState.player.baseDef = [15, 15];
+        gameState.player.baseEva = [15, 15];
+        gameState.player.spd = 15;
+      } else if (gameState.stage === 2) {
+        const hasBaton = gameState.player.passives.some(p => p.id === 'baton');
+        gameState.player.baseAtk = hasBaton ? [24, 34] : [15, 25];
+
+        gameState.player.baseDef = [7, 13];
+        gameState.player.baseEva = [10, 20];
+      }
+
+      if (gameState.stage === 4) {
+        gameState.player.spd = 15; 
+        gameState.enemy.atk[0] = Math.max(1, gameState.enemy.atk[0] - gameState.favor);
+        gameState.enemy.atk[1] = Math.max(2, gameState.enemy.atk[1] - gameState.favor);
+        gameState.enemy.def[0] = Math.max(1, gameState.enemy.def[0] - gameState.favor);
+        gameState.enemy.def[1] = Math.max(2, gameState.enemy.def[1] - gameState.favor);
+        gameState.enemy.eva[0] = Math.max(0, gameState.enemy.eva[0] - gameState.favor);
+        gameState.enemy.eva[1] = Math.max(1, gameState.enemy.eva[1] - gameState.favor);
+      }
+
+      changeStageVisuals();
+      decideEnemyAction();
+      renderActionButtons();
+      updateUI();
+      
+      if(current.dialogue) {
+        printDialogueSequentially(current.dialogue, () => {
+          if (gameState.stage === 4 && gameState.favor > 0) {
+            printDialogueSequentially(['마리: "짧은 시간에 이렇게 성장할 줄이야. 그래도, 지지 않을 거야."'], startTurnDialogue, { manual: true });
+          } else {
+            startTurnDialogue();
+          }
+        }, { manual: true });
+      } else {
+        startTurnDialogue();
+      }
+    }
+
+    // 속도 제한
+    function clampPlayerSpeed() {
+      gameState.player.spd = Math.min(20, gameState.player.spd);
+    }
+
+    function updateUI() {
+      clampPlayerSpeed();
+
+      const pHpRatio = (gameState.player.hp / gameState.player.maxHp) * 100;
+      document.getElementById('playerHp').textContent = `${gameState.player.hp}/${gameState.player.maxHp}`;
+      document.getElementById('playerHpBar').style.width = pHpRatio + '%';
+      
+      document.getElementById('playerOverdrive').textContent = gameState.player.overdrive + '%';
+      document.getElementById('playerOverdriveBar').style.width = gameState.player.overdrive + '%';
+
+      // 💡 굶주린 투지 UI 즉각 반영을 위한 가상 스탯 계산
+      let displaySpd = gameState.player.spd;
+      let displayAtkMin = gameState.player.baseAtk[0];
+      let displayAtkMax = gameState.player.baseAtk[1];
+      let statColor = "#ccc"; // 기본 스탯 색상
+
+      if (gameState.player.passives.some(p => p.id === 'hungry_spirit') && gameState.player.hp <= gameState.player.maxHp * 0.5) {
+        displaySpd += 2;
+        displayAtkMin += 10;
+        displayAtkMax += 10;
+        statColor = "#ff4444"; // 광폭화 시 스탯이 빨간색으로 표기되도록 강조
+      }
+      displaySpd = Math.min(20, displaySpd);
+
+      document.getElementById('playerSpd').textContent = displaySpd;
+      document.getElementById('playerSpd').style.color = statColor;
+      
+      document.getElementById('pAtkRange').textContent = `${displayAtkMin} - ${displayAtkMax}`;
+      document.getElementById('pAtkRange').style.color = statColor;
+
+      document.getElementById('pDefRange').textContent = `${gameState.player.baseDef[0]} - ${gameState.player.baseDef[1]}`;
+      document.getElementById('pEvaRange').textContent = `${gameState.player.baseEva[0]} - ${gameState.player.baseEva[1]}`;
+
+      if (gameState.stage === 0) {
+        document.getElementById('enemyHp').textContent = "--/--";
+        document.getElementById('enemyHpBar').style.width = '0%';
+        document.getElementById('enemyAtk').textContent = "0";
+        document.getElementById('enemyDef').textContent = "0";
+        document.getElementById('enemyEva').textContent = "0";
+        document.getElementById('enemySpd').textContent = "0";
+      } else {
+        document.getElementById('enemyHp').textContent = `${gameState.enemy.hp}/${gameState.enemy.maxHp}`;
+        document.getElementById('enemyHpBar').style.width = ((gameState.enemy.hp / gameState.enemy.maxHp) * 100) + '%';
+        document.getElementById('enemyAtk').textContent = `${gameState.enemy.atk[0]}-${gameState.enemy.atk[1]}`;
+        document.getElementById('enemyDef').textContent = `${gameState.enemy.def[0]}-${gameState.enemy.def[1]}`;
+        document.getElementById('enemyEva').textContent = `${gameState.enemy.eva[0]}-${gameState.enemy.eva[1]}`;
+        document.getElementById('enemySpd').textContent = gameState.enemy.spd;
+      }
+
+      document.getElementById('turnCount').textContent = gameState.turn;
+      
+      const ultBtn = document.getElementById('ultimateBtn');
+      if(ultBtn) {
+        const ultimateLabel = getUltimateButtonLabel();
+        if(gameState.player.overdrive >= 100) {
+          ultBtn.disabled = false;
+          ultBtn.textContent = `${ultimateLabel} (100%)`;
+        } else {
+          ultBtn.disabled = true;
+          ultBtn.textContent = `${ultimateLabel} (${gameState.player.overdrive}%)`;
+        }
+      }
+      refreshEnemyPassiveText();
+      drawStatusStacks();
+    }
+
+    function decideEnemyAction() {
+      if (gameState.stage === 0) {
+        gameState.enemyAction = 'defend';
+        document.getElementById('enemyAction').textContent = '❓';
+        return;
+      }
+      
+      if (gameState.stage === 1) {
+        const patterns = ['evade', 'attack', 'attack', 'defend'];
+        gameState.enemyAction = patterns[gameState.turn - 1] || 'attack';
+        document.getElementById('enemyAction').textContent = actionIcons[gameState.enemyAction];
+        return;
+      }
+
+      if (gameState.stage === 2 && gameState.enemy.persistenceActive) {
+        gameState.enemyAction = 'attack';
+        document.getElementById('enemyAction').textContent = '⚔️';
+        return;
+      }
+
+      // 앙상한 늑대: 광폭화 전에는 균형형, 광폭화 후에는 공격 60% / 회피 30% / 방어 10%.
+      if (gameState.stage === 3) {
+        const roll = Math.random();
+        if (gameState.enemy.enraged) {
+          if (roll < 0.6) gameState.enemyAction = 'attack';
+          else if (roll < 0.90) gameState.enemyAction = 'evade';
+          else gameState.enemyAction = 'defend';
+        } else {
+          if (roll < 0.45) gameState.enemyAction = 'attack';
+          else if (roll < 0.7) gameState.enemyAction = 'evade';
+          else gameState.enemyAction = 'defend';
+        }
+        document.getElementById('enemyAction').textContent = actionIcons[gameState.enemyAction];
+        return;
+      }
+
+      if (gameState.stage === 4 && gameState.bossPhase === 1) {
+        const acts = ['attack', 'defend', 'evade'];
+        gameState.enemyAction = acts[Math.floor(Math.random() * acts.length)];
+        document.getElementById('enemyAction').textContent = actionIcons[gameState.enemyAction];
+        return;
+      }
+
+      if (gameState.stage === 4 && gameState.bossPhase === 2) {
+        gameState.chargeTurn++;
+        if (gameState.chargeTurn === 1 || gameState.chargeTurn === 2) {
+          gameState.enemyAction = 'defend';
+          document.getElementById('enemyAction').textContent = '🔮';
+          updateEnemySprite('meditation');
+          return;
+        } else if (gameState.chargeTurn === 3) {
+          gameState.enemyAction = 'attack';
+          document.getElementById('enemyAction').textContent = '💥';
+          return;
+        }
+      }
+      if (gameState.stage === 5) {
+        const roll = Math.random();
+        if (roll < 0.3) gameState.enemyAction = 'attack';
+        else if (roll < 0.8) gameState.enemyAction = 'evade';
+        else gameState.enemyAction = 'defend';
+        document.getElementById('enemyAction').textContent = actionIcons[gameState.enemyAction];
+        return;
+      }
+
+      if (gameState.stage === 6) {
+        if (gameState.finalEventTriggered) {
+          gameState.enemyAction = 'defend';
+          document.getElementById('enemyAction').textContent = '🗡️';
+          return;
+        }
+        const roll = Math.random();
+        if (gameState.bossPhase === 2) {
+          if (roll < 0.8) gameState.enemyAction = 'defend';
+          else gameState.enemyAction = 'evade';
+        } else if (gameState.bossPhase === 3) {
+          if (roll < 0.7) gameState.enemyAction = 'attack';
+          else if (roll < 0.85) gameState.enemyAction = 'defend';
+          else gameState.enemyAction = 'evade';
+        } else {
+          if (roll < 0.5) gameState.enemyAction = 'attack';
+          else if (roll < 0.75) gameState.enemyAction = 'defend';
+          else gameState.enemyAction = 'evade';
+        }
+        document.getElementById('enemyAction').textContent = actionIcons[gameState.enemyAction];
+        return;
+      }
+
+      const acts = ['attack', 'defend', 'evade'];
+      gameState.enemyAction = acts[Math.floor(Math.random() * acts.length)];
+      document.getElementById('enemyAction').textContent = actionIcons[gameState.enemyAction];
+    }
+
+    function renderActionButtons() {
+      const panel = document.getElementById('actionPanel');
+      if (gameState.stage === 0) {
+        panel.innerHTML = `<button class="action-btn" style="grid-column: span 4;" onclick="playerAction('attack')">진행한다</button>`;
+      } else if (gameState.stage === 6 && gameState.finalEventTriggered) {
+        renderWanderingFinisherUI();
+      } else {
+        panel.innerHTML = `
+          <button class="action-btn" id="btnAttack" onclick="playerAction('attack')">⚔️ 공격</button>
+          <button class="action-btn" id="btnDefend" onclick="playerAction('defend')">🛡️ 방어</button>
+          <button class="action-btn" id="btnEvade" onclick="playerAction('evade')">💨 회피</button>
+          <button class="action-btn ultimate-btn" id="ultimateBtn" onclick="playerAction('ultimate')" disabled>${getUltimateButtonLabel()} (0%)</button>
+        `;
+      }
+    }
+
+    function playerAction(act) {
+      if (act === 'finale' && gameState.finalEventTriggered) {
+        executeWanderingFinale();
+        return;
+      }
+      if (gameState.battlePhase !== 'prepare') return;
+      gameState.battlePhase = 'resolve';
+      setButtonsEnabled(false); 
+      resolveBattle(act, gameState.enemyAction);
+    }
+
+    function takePlayerDamage(dmg, logMsg) {
+      const minHp = (gameState.stage === 6 && gameState.bossPhase === 3) ? 1 : 0;
+      gameState.player.hp = Math.max(minHp, gameState.player.hp - dmg);
+      setTimeout(() => playCharacterAction('player', 'damaged'), 120);
+      addLog(logMsg, 'fail');
+      if (gameState.stage === 6 && gameState.bossPhase === 3 && gameState.player.hp === 1) {
+        addLog('🔥 [미상의 열망]: 죽음 직전의 의지가 미상을 1 HP로 붙잡습니다.', 'success');
+      }
+
+      if (gameState.player.passives.some(p => p.id === 'twisted_counter') && gameState.player.hp <= gameState.player.maxHp * 0.5 && gameState.player.hp > 0) {
+        let reflectDmg = Math.floor(dmg * 0.5);
+        if (reflectDmg > 0) {
+          dealEnemyDamage(reflectDmg);
+          addLog(`🪞 패시브 [뒤틀린 반격]: 피격 고통을 반사하여 적에게 ${reflectDmg} 대미지를 되돌려줍니다!`, 'success');
+          setTimeout(() => playCharacterAction('enemy', 'damaged'), 250);
+        }
+      }
+    }
+
+    function dealEnemyDamage(dmg, source = 'player') {
+      let finalDmg = Math.max(0, dmg);
+      if (gameState.stage === 6 && gameState.bossPhase === 3 && source === 'player' && finalDmg > 0 && !gameState.finalEventTriggered) {
+        finalDmg = Math.round(finalDmg * 2);
+        addLog(`🔥 [미상의 열망]: 생의 의지가 공격 피해를 ${finalDmg}까지 증폭시킵니다.`, 'success');
+      }
+      gameState.enemy.hp = Math.max(0, gameState.enemy.hp - finalDmg);
+      if (gameState.stage === 6 && !gameState.finalEventTriggered && gameState.enemy.hp <= 0) {
+        gameState.enemy.hp = 1;
+      }
+      if (gameState.stage === 5 && source === 'player' && finalDmg > 0 && gameState.enemy.hp > 0) {
+        gameState.enemy.hp = Math.max(0, gameState.enemy.hp - 10);
+        gameState.enemy.eva[0] += 2; gameState.enemy.eva[1] += 2;
+        addLog('🦴 [사라짐]: 붉은 연기는 더욱 흐릿해진다. 체력 -10, 회피력 +2', 'success');
+      }
+    }
+
+
+    function applyFauvismDamageToPlayer(dmg) {
+      if (gameState.stage === 3 && gameState.fauvismTriggered) {
+        const boosted = Math.round(dmg * 2.0);
+        if (boosted > dmg) addLog(`🚨 [포비즘 폭주]: 상호 피해배율 200%로 미상이 받는 피해가 ${boosted}까지 증폭됩니다.`, 'boss');
+        return boosted;
+      }
+      return dmg;
+    }
+
+    function applyStage6EnemyHitBonus(dmg, eAct) {
+      let result = dmg;
+      if (gameState.stage === 6 && eAct === 'attack' && result > 0) {
+        result += 10;
+        addLog('🗡️ [약점 자르기]: 눈보라 너머의 공격이 상처를 정확히 갈라 피해 +10.', 'boss');
+      }
+      return result;
+    }
+
+    function applyStage6EnemyMastery(eRoll, currentSpd) {
+      if (gameState.stage !== 6 || gameState.finalEventTriggered) return eRoll;
+      const spdDiff = Math.max(0, gameState.enemy.spd - currentSpd);
+      if (gameState.bossPhase === 1 && spdDiff > 0) {
+        addLog(`❄️ [누군가의 기량]: 속도 차 ${spdDiff}만큼 눈보라 너머의 위력이 증가합니다.`, 'boss');
+        return eRoll + spdDiff;
+      }
+      if (gameState.bossPhase === 2 && spdDiff > 0) {
+        addLog('❄️ [누군가의 기량]: 속도 우위로 위력이 +1 증가합니다.', 'boss');
+        return eRoll + 1;
+      }
+      if (gameState.bossPhase === 3 && spdDiff > 0) {
+        addLog(`❄️ [미상이었던 요괴의 기량]: 속도 차 ${spdDiff}만큼 위력이 증가합니다.`, 'boss');
+        return eRoll + spdDiff;
+      }
+      return eRoll;
+    }
+
+    function resolveBattle(pAct, eAct) {
+      const enemyName = stagesData[gameState.stage].name;
+
+      playCharacterAction('player', pAct);
+
+      if (gameState.stage === 0) {
+        addLog('정문을 열고 어두운 내면으로 걸어 들어갔다.', 'story');
+        gameState.enemy.hp = 0;
+        setTimeout(() => { gameState.stage++; initStage(); }, 1000);
+        return;
+      }
+
+      if (gameState.stage === 1) {
+        let responseLines = [];
+        let pVal = 15; 
+        let eVal = 15; 
+        
+        if (gameState.turn === 1) {
+          if (pAct === 'attack') { 
+            gameState.favor++; 
+            playCharacterAction('enemy', 'evade'); 
+            responseLines.push('마리: "회피랑 방어는 상대의 공격과 위력이 같으면 맞지 않아." (호감도 +1)'); 
+          }
+          else responseLines.push('마리: "뭐야, 아무것도 안 하는 거야?"');
+        } else if (gameState.turn === 2) {
+          if (pAct === 'defend') { 
+            gameState.favor++; 
+            playCharacterAction('enemy', 'attack'); 
+            responseLines.push('마리: "잘 막네?" (호감도 +1)'); 
+          }
+          else responseLines.push('마리: "뭐야, 방어하기로 했잖아."');
+        } else if (gameState.turn === 3) {
+          if (pAct === 'evade') { 
+            gameState.favor++; 
+            eVal += 9; 
+            playCharacterAction('enemy', 'detectionAttack'); 
+            addLog(`🎯 [약점 간파!]: 마리가 미상의 회피 궤적을 꿰뚫고 공격 위력이 가산됩니다!`, 'boss');
+            playCharacterAction('player', 'damaged');
+            gameState.player.hp = Math.max(0, gameState.player.hp - 9);
+            updateUI();
+            responseLines.push('마리: "하하, 맞다. 내 공격은 피하기 어렵지? 이게 바로 약점 간파야. 미안미안." (호감도 +1)');
+            responseLines.push('마리: "참, 네가 회피할 때 상대가 공격을 시도하면 네 속도가 1 오른다는 걸 기억해!"');
+          } else responseLines.push('마리: "뭐야, 피하기로 했잖아!"');
+        } else if (gameState.turn === 4) {
+          if (pAct === 'ultimate') { 
+            gameState.favor++; 
+            playCharacterAction('enemy', 'evade'); 
+            gameState.player.overdrive = 0; 
+            responseLines.push('(호감도 +1) 결투가 즉시 종료됩니다.'); 
+          }
+          else responseLines.push('마리는 불만을 품는다. (호감도 수치 유지)');
+          gameState.enemy.hp = 0;
+        }
+
+        if(pAct !== 'ultimate') {
+           addLog(`⚔️ <span class="log-dice">[합 판정] 미상(${actionNames[pAct]}) 위력: ${pVal} VS ${enemyName}(${actionNames[eAct]}) 위력: ${eVal}</span>`, 'info');
+        }
+
+        setTimeout(() => playCharacterAction('enemy', 'idle'), 800);
+        printDialogueSequentially(responseLines, () => checkStageProgress());
+        return;
+      }
+
+      let currentSpd = gameState.player.spd;
+      let currentAtkBonus = 0;
+      if (gameState.player.passives.some(p => p.id === 'hungry_spirit') && gameState.player.hp <= gameState.player.maxHp * 0.5) {
+        currentSpd += 2;
+        currentAtkBonus += 10;
+      }
+      currentSpd = Math.min(20, currentSpd);
+
+      if (gameState.stage === 5 && pAct === 'ultimate' && gameState.player.passives.some(p => p.id === 'impasto_replica')) {
+         addLog('붉은 연기: "콜록...! 그 복장... 그 영혼을 깎아내는 화려함은... 마리, 그 아이의 의지를 물려받은 게로군. 하지만 조심하게. 불길이 강할수록, 그 끝에 마주할 눈보라는 더욱 잔인할 테니."', 'story');
+      }
+
+      let pRoll = rollDice(gameState.player.baseAtk[0], gameState.player.baseAtk[1]);
+      if (pAct === 'defend') pRoll = rollDice(gameState.player.baseDef[0], gameState.player.baseDef[1]);
+      if (pAct === 'evade') pRoll = rollDice(gameState.player.baseEva[0], gameState.player.baseEva[1]);
+      if (pAct === 'attack') pRoll += currentAtkBonus;
+
+      let eRoll = rollDice(gameState.enemy.atk[0], gameState.enemy.atk[1]);
+      if (eAct === 'defend') eRoll = rollDice(gameState.enemy.def[0], gameState.enemy.def[1]);
+      if (eAct === 'evade') eRoll = rollDice(gameState.enemy.eva[0], gameState.enemy.eva[1]);
+      eRoll = applyStage6EnemyMastery(eRoll, currentSpd);
+
+      let isImpasto = false;
+      if (gameState.stage === 4 && eAct === 'attack' && document.getElementById('enemyAction').textContent === '💥') {
+        // 속도 차이 계산 (미상 속도 - 마리 속도, 음수일 경우 0으로 처리)
+        let spdDiff = Math.max(0, currentSpd - gameState.enemy.spd);
+        
+        // 데미지 공식: (120 - 속도 차 * 20)을 1.2배 증폭, 최소 위력 24 보장
+        const baseImpastoDamage = Math.max(20, 120 - (spdDiff * 20));
+        eRoll = Math.round(baseImpastoDamage * 1.2);
+        isImpasto = true;
+        
+        addLog(`💥 [임파스토]: 마리가 <b>치명적인 위력(${eRoll})</b>의 참격을 날립니다! (기본 위력 1.2배 증폭 / 속도 차이에 의해 위력 변동)`, 'boss');
+        gameState.meditation = 0;
+        gameState.enemy.magicOverheated = true;
+        addLog('🔥 [마력 과열]: 임파스토 사용의 여파로 마리에게 패시브가 추가됩니다. 이후 명상 중 피격 피해가 200% 증가합니다.', 'boss');
+      }
+
+      if (gameState.stage === 2 && gameState.enemy.persistenceActive && eAct === 'attack') {
+        eRoll = 50;
+        addLog('때리면 아파요: "다... 다 같이 부서져버려... 아하하학!!" (기괴한 비명과 함께 몸을 내던집니다)', 'boss');
+      }
+
+      let sysSpdDiff = Math.min(5, Math.max(0, currentSpd - gameState.enemy.spd));
+      let pTotal = pRoll + sysSpdDiff;
+
+      const hasWeakness = gameState.player.passives.some(p => p.id === 'weakness_insight');
+      let isWeaknessNarrativeTriggered = false;
+      let playerDamageMultiplier = 1;
+      
+      // ✅ 추가할 부분: 합 판정에 덧붙일 보너스 텍스트 변수 생성
+      let clashBonusText = ""; 
+      
+      if (hasWeakness && eAct === 'evade' && pAct === 'attack') {
+        let weaknessBonus = gameState.favor * 4;
+        pTotal += weaknessBonus;
+        
+        // ✅ 패시브 효과로 추가된 수치를 텍스트에 저장 (보라색으로 강조)
+        clashBonusText += ` <span style="color:#ba7be6;">(+${weaknessBonus})</span>`;
+        
+        playCharacterAction('player', 'detectionAttack', 800);
+        addLog(`🎯 패시브 [약점 간파!]: 적의 회피 궤적을 꿰뚫습니다! 공격 위력 +${weaknessBonus}`, 'success');
+      }
+
+      if (gameState.stage === 4 && gameState.meditation > 0 && pAct === 'attack') {
+        if (gameState.enemy.magicOverheated) playerDamageMultiplier = 3.0;
+        gameState.player.spd += 1;
+        clampPlayerSpeed();
+        playCharacterAction('enemy', 'meditation', 900);
+        if (gameState.enemy.magicOverheated) {
+          addLog('⚡ [마력 과열]: 임파스토 이후 불안정해진 명상 상태를 타격했습니다! 미상의 속도가 +1 상승하고, 이번 공격 피해량이 200% 증가합니다.', 'success');
+        } else {
+          addLog('⚡ 명상 중인 마리를 타격하여 흔들림을 유발했습니다! 미상의 속도가 +1 상승합니다.', 'success');
+        }
+      }
+
+      if (pAct !== 'ultimate') {
+        // ✅ 최종 로그 텍스트의 pTotal 뒤에 ${clashBonusText}를 추가하여 출력
+        addLog(`⚔️ <span class="log-dice">[최종 합 판정] 미상(${actionNames[pAct]}) 위력: ${pTotal}${clashBonusText} VS ${enemyName}(${actionNames[eAct]}) 위력: ${eRoll}</span>`, 'info');
+      }
+
+      if (gameState.stage === 3 && hasWeakness && eAct === 'evade' && pAct === 'attack' && !gameState.weaknessInsightUsedStage3) {
+        gameState.weaknessInsightUsedStage3 = true;
+        gameState.jealousyAesthetics = true;
+        isWeaknessNarrativeTriggered = true;
+      } else if (gameState.stage === 2 && hasWeakness && eAct === 'evade' && pAct === 'attack' && !gameState.weaknessInsightUsedStage2) {
+        gameState.weaknessInsightUsedStage2 = true;
+        gameState.enemy.hp = Math.max(0, gameState.enemy.hp - 5);
+        addLog('때리면 아파요: "아악! 이거... 마리의 기술인데? 네가 그걸... 왜?" (-5 HP 관통)', 'boss');
+      }
+
+      if (isWeaknessNarrativeTriggered) {
+        addLog('앙상한 늑대: "크윽! 이 자식, 주인님의 기술을 모방한 건가? 레플리카 치고는 나쁘지 않군."', 'story');
+        addLog('앙상한 늑대: "네가 주인님에게 다가갈 거라 생각하지 마라. 자, 제대로 싸워주지!"', 'story');
+      }
+
+      if (pAct === 'ultimate') {
+        const hasImpastoReplica = hasPlayerPassive('impasto_replica');
+        playCharacterAction('player', hasImpastoReplica ? 'detectionAttack' : 'attack');
+        if (gameState.stage === 4) playCharacterAction('enemy', isImpasto ? 'impasto' : 'evade');
+        else { playCharacterAction('enemy', 'damaged'); setTimeout(() => playCharacterAction('enemy', 'damaged'), 120); }
+        
+        let dmg = 40; // 주사위가 아닌 40 고정
+        if (hasImpastoReplica) {
+          addLog('✨ [임파스토 - 레플리카]: 마리에게 계승받은 비기가 발동합니다.', 'success');
+          if (currentSpd > gameState.enemy.spd) {
+            const speedBonus = (currentSpd - gameState.enemy.spd) * 20;
+            dmg += speedBonus;
+            addLog(`⚡ [속도 차 가산]: 미상이 더 빠릅니다. 추가 피해 +${speedBonus}`, 'success');
+          } else {
+            addLog('⚡ [속도 차 가산 없음]: 상대가 더 빠르거나 속도가 같아 추가 피해는 발생하지 않습니다.', 'info');
+          }
+        }
+
+        if (gameState.stage === 3 && gameState.fauvismTriggered) dmg = Math.round(dmg * 2.0);
+        dealEnemyDamage(dmg);
+        if (hasImpastoReplica) {
+          const heal = Math.round(dmg * 0.5);
+          const beforeHp = gameState.player.hp;
+          gameState.player.hp = Math.min(gameState.player.maxHp, gameState.player.hp + heal);
+          addLog(`✨ [생명 에너지 흡수]: 가한 피해의 50%를 흡수합니다. (+${gameState.player.hp - beforeHp} HP 회복)`, 'success');
+        }
+        gameState.player.overdrive = 0;
+        addLog(`${hasImpastoReplica ? '✨ 임파스토 - 레플리카' : '🔥 비기'} 발동! 충돌 위력을 파쇄하고 ${dmg}의 고정 피해를 입혔습니다!`, 'success');
+        if (isImpasto) { gameState.chargeTurn = 0; addLog(`🛡️ 비기를 활용해 마리의 임파스토를 완벽히 튕겨냈습니다!`, 'success'); }
+      } // 여기부터는 합
+      else if (pAct === 'attack') {
+        if (!hasWeakness || eAct !== 'evade') playCharacterAction('player', 'attack');
+        
+        if (eAct === 'attack') {
+          if (pTotal > eRoll) { 
+            playCharacterAction('enemy', 'damaged');
+            let dmg = pTotal;
+            if (gameState.stage === 2) { dmg = Math.max(1, dmg - 10); addLog('⚠️ [폭력 내성] 발동: 대미지가 10 경감됩니다.', 'fail'); }
+            if (gameState.stage === 3 && gameState.fauvismTriggered) dmg = Math.round(dmg * 2.0);
+            if (playerDamageMultiplier !== 1) dmg = Math.round(dmg * playerDamageMultiplier); 
+            dealEnemyDamage(dmg);
+            addLog(`합 승리! 적의 공격을 부수고 ${dmg} 피해를 입혔습니다.`, 'success');
+          } else if (pTotal < eRoll) { 
+            playCharacterAction('enemy', isImpasto ? 'impasto' : 'attack', isImpasto ? 1000 : 600);
+            let finalDmg = applyFauvismDamageToPlayer(eRoll);
+            finalDmg = applyStage6EnemyHitBonus(finalDmg, eAct);
+            takePlayerDamage(finalDmg, `합 패배! 적의 카운터 공격으로 ${finalDmg} 피해를 입었습니다.`);
+          } else { 
+            playCharacterAction('enemy', isImpasto ? 'impasto' : 'attack');
+            addLog('위력이 상쇄되었습니다. 합 무승부.', 'info');
+          }
+        } else if (eAct === 'defend') {
+          if (pTotal > eRoll) { 
+            playCharacterAction('enemy', 'damaged');
+            let dmg = pTotal - eRoll;
+            if (gameState.stage === 2) dmg = Math.max(1, dmg - 10);
+            if (gameState.stage === 3 && gameState.fauvismTriggered) dmg = Math.round(dmg * 2.0);
+            if (playerDamageMultiplier !== 1) dmg = Math.round(dmg * playerDamageMultiplier);
+            dealEnemyDamage(dmg);
+            addLog(`방어선을 파쇄했습니다! 적에게 ${dmg} 피해!`, 'success');
+          } else { 
+            playCharacterAction('enemy', 'defense');
+            addLog(`${enemyName}이(가) 가드하여 물리 충격을 차단했습니다.`, 'fail'); 
+          }
+        } else if (eAct === 'evade') {        
+          if (pTotal > eRoll) { 
+            playCharacterAction('enemy', 'damaged');
+            let dmg = pTotal;
+            if (gameState.stage === 2) dmg = Math.max(1, dmg - 10);
+            if (gameState.stage === 3 && gameState.fauvismTriggered) dmg = Math.round(dmg * 2.0);
+            if (playerDamageMultiplier !== 1) dmg = Math.round(dmg * playerDamageMultiplier);
+            dealEnemyDamage(dmg);
+            addLog(`회피 포착 성공! 적에게 ${dmg} 대미지!`, 'success');
+          } else { 
+            playCharacterAction('enemy', 'evade');
+            addLog(`${enemyName}이(가) 기묘하게 몸을 뒤틀어 공격을 회피했습니다.`, 'fail'); 
+          }
+        }
+        gameState.player.overdrive = Math.min(100, gameState.player.overdrive + 20);
+      }
+      else if (pAct === 'defend') {
+        if (gameState.player.passives.some(p => p.id === 'hungry_loneliness')) {
+            takePlayerDamage(10, '🩸 [굶주림의 고독]: 끝없는 갈망이 스스로를 갉아먹어 10의 피해를 입습니다.');
+          }
+        if (eAct === 'attack') {
+          playCharacterAction('enemy', isImpasto ? 'impasto' : 'attack');
+          if (pTotal >= eRoll) { 
+            addLog('완벽 방어 성공! 오버드라이브가 크게 충전됩니다.', 'success');
+            gameState.player.overdrive = Math.min(100, gameState.player.overdrive + 35);
+          } else { 
+            let dmg = eRoll - pTotal;
+            dmg = applyFauvismDamageToPlayer(dmg);
+            dmg = applyStage6EnemyHitBonus(dmg, eAct);
+            takePlayerDamage(dmg, `가드 돌파 허용! 차단 조율 후 ${dmg} 피해 진입!`);
+            gameState.player.overdrive = Math.min(100, gameState.player.overdrive + 15);
+          }
+        } else { 
+          playCharacterAction('enemy', eAct === 'defend' ? 'defense' : 'evade');
+          addLog('안전 거리 유지 중.', 'info');
+        }
+      }
+      else if (pAct === 'evade') {
+        if (gameState.player.passives.some(p => p.id === 'hungry_loneliness')) {
+           takePlayerDamage(10, '🩸 [굶주림의 고독]: 끝없는 갈망이 스스로를 갉아먹어 10의 피해를 입습니다.');
+          }
+        if (eAct === 'attack') {
+          playCharacterAction('enemy', isImpasto ? 'impasto' : 'attack');
+          if (pTotal >= eRoll) { 
+            gameState.player.spd += 1;
+            clampPlayerSpeed();
+            addLog('신속 기동 성공! 사선을 완전 탈피하며 속도+1.', 'success');
+          } else { 
+            let finalDmg = applyFauvismDamageToPlayer(eRoll);
+            finalDmg = applyStage6EnemyHitBonus(finalDmg, eAct);
+            takePlayerDamage(finalDmg, `회피 궤적 함몰! 공격에 직격되어 ${finalDmg} 손실!`);
+          }
+        } else { 
+          playCharacterAction('enemy', eAct === 'defend' ? 'defense' : 'evade');
+          addLog('적의 대치 동태 관측.', 'info');
+        }
+      }
+
+      setTimeout(() => playCharacterAction('enemy', 'idle'), isImpasto ? 1000 : 600);
+      
+      if (gameState.stage === 2 && gameState.enemy.persistenceActive && eAct === 'attack' && pAct !== 'ultimate') {
+        gameState.enemy.hp = 0;
+        addLog('때리면 아파요: "드디어... 쉴 수 있어..."', 'story');
+        addLog(`💥 [뒤틀린 끈기]: 치명적인 일격을 가한 ${enemyName}이(가) 한계에 달해 찢어지며 소멸합니다!`, 'story');
+      }
+
+      const finishResolve = () => {
+        if (isImpasto) gameState.chargeTurn = 0;
+        checkStageProgress();
+      };
+
+      if (isImpasto) {
+        setTimeout(finishResolve, 950);
+      } else {
+        finishResolve();
+      }
+    }
+
+    function checkStageProgress() {
+      const stageData = stagesData[gameState.stage];
+
+      if (gameState.stage === 2 && gameState.enemy.hp > 0 && gameState.enemy.hp <= stageData.persistenceThreshold && !gameState.enemy.persistenceActive) {
+        gameState.enemy.persistenceActive = true;
+        gameState.enemy.atk = [50, 50];
+        addLog('🚨 [경고 - 뒤틀린 끈기]: 요괴가 무조건 고정 50 위력의 공격만 수행합니다! 방어나 회피로 대응하십시오!', 'boss');
+        addLog('때리면 아파요: "아파... 너무 아파...! 그러니까 너도 아플 준비 해야지?"', 'boss');
+      }
+      
+      if (gameState.stage === 3 && gameState.enemy.hp > 0 && gameState.enemy.hp <= stageData.enrageThreshold && !gameState.enemy.enraged) {
+        gameState.enemy.enraged = true;
+        if (gameState.jealousyAesthetics) {
+          gameState.fauvismTriggered = true;
+          gameState.enemy.spd += 3;
+          gameState.enemy.atk[0] += 10; gameState.enemy.atk[1] += 10;
+          addLog('🚨 [광폭화 - 포비즘]: 주위의 질투를 삼켜 은빛 거체로 폭주합니다! (속도+3, 공격력+10, 상호 피해배율 200%, 여정의 고통 무효화)', 'boss');
+          addLog('앙상한 늑대: "주인님의 걸작이 정말로 너인지 확인해보겠다!"', 'story');
+        } else {
+          gameState.enemy.spd += 2;
+          gameState.enemy.atk[0] += 7; gameState.enemy.atk[1] += 7;
+          addLog('🔥 [광폭화 - 투지]: 갈비뼈 사이로 열망의 불길이 폭사합니다! (속도+2, 공격력+7)', 'boss');
+          addLog('앙상한 늑대: "아하하하! 지칠수록, 쇠약해질수록 내 열망은 더 뜨겁게 타오른다! 갈기갈기 찢어주마!"', 'story');
+        }
+      }
+
+      if (gameState.stage === 4 && gameState.enemy.hp > 0 && gameState.enemy.hp <= stageData.phaseTwoThreshold && gameState.bossPhase === 1) {
+        gameState.bossPhase = 2;
+        gameState.chargeTurn = 0;
+        addLog('🚨 [2페이즈 진입]: 1페이즈의 예열이 끝났습니다. 마리가 즉시 명상에 돌입하며 필살기 루프를 전개합니다!', 'boss');
+        addLog('마리: "그럼에도 나아가겠다면 끝까지 싸워봐. 내 절망의 밑바닥까지 전부 보여줄 테니까!"', 'story');
+      }
+
+      if (gameState.stage === 6) {
+        if (!gameState.finalEventTriggered && gameState.enemy.hp > 0 && gameState.enemy.hp <= stageData.phaseThreeThreshold && gameState.bossPhase < 3) {
+          gameState.bossPhase = 3;
+          gameState.enemy.spd = 15;
+          gameState.player.overdrive = 100;
+          addLog('🔥 [3페이즈 진입]: 소년의 처절한 생의 의지가 극에 달합니다. 미상의 열망이 강제 발동합니다!', 'boss');
+          addLog('미상: "그래, 살 날이 얼마 안남았더라도 나는 살고싶어. 죽음 앞에서는 그게 무의미할지 몰라. 그래도 하고 싶은 게 많단 말이야!"', 'story');
+        } else if (!gameState.finalEventTriggered && gameState.enemy.hp > 0 && gameState.enemy.hp <= stageData.phaseTwoThreshold && gameState.bossPhase < 2) {
+          gameState.bossPhase = 2;
+          gameState.enemy.spd = 15;
+          addLog('🚨 [2페이즈 진입]: 보스가 공격을 멈추고 방어 태세로 전환하여 미상을 눈보라로 말려 죽이려 합니다!', 'boss');
+          addLog('눈보라 너머: "후회하는 것도 많았잖아. 병원도 뛰쳐나갔잖아.', 'story');
+          addLog('눈보라 너머: 고향에 왔어도 아무도 없어서 결국 여기로 온 거 아니야?"', 'story');
+        }
+
+        if (!gameState.finalEventTriggered && gameState.enemy.hp <= stageData.finalEventThreshold) {
+          triggerWanderingFinaleEvent();
+          return;
+        }
+      }
+
+      showStage5HalfHpDialogueIfNeeded();
+
+      if (gameState.enemy.hp <= 0) {
+        if (gameState.stage === 6) { triggerWanderingFinaleEvent(); return; }
+        triggerRewardPhase(); return;
+      }
+      if (gameState.player.hp <= 0) {
+        addLog('💀 정신력의 완전 붕괴... 여정이 끊어졌습니다.', 'fail');
+        setTimeout(() => { alert('게임 오버!'); location.reload(); }, 1000);
+        return;
+      }
+
+      gameState.turn++;
+      
+      if (gameState.stage === 3 && !gameState.fauvismTriggered) {
+        gameState.enemy.hp = Math.max(0, gameState.enemy.hp - 10);
+        addLog('🩸 [여정의 고통]: 심한 굶주림과 스트레스가 늑대의 가죽을 파먹어 체력이 10 감소합니다.', 'success');
+      }
+      if (gameState.stage === 4) {
+        gameState.enemy.hp = Math.max(0, gameState.enemy.hp - 5);
+        addLog('🩸 [여정의 고통]: 뒤틀린 결계 에너지가 누수되어 마리의 체력이 5 감소합니다.', 'success');
+      }
+      if (gameState.stage === 5) {
+        gameState.enemy.hp = Math.max(0, gameState.enemy.hp - 15);
+        addLog('🩸 [여정의 고통]: 중년의 쇠약함이 연기와 함께 깎여나갑니다. 턴 종료 시 붉은 연기의 체력이 15 감소합니다.', 'success');
+        gameState.smokeStack += 10;
+        addLog(`💨 [불길한 연기]: 턴 종료 시 붉은 연기가 미상의 온몸에 쌓입니다. 불길한 연기 카운터가 10 누적됩니다. (현재: ${gameState.smokeStack})`, 'fail');
+
+        if (gameState.smokeStack > 0) {
+          if (gameState.smokeStack < 20) {
+            gameState.player.hp = Math.min(gameState.player.maxHp, gameState.player.hp + gameState.smokeStack);
+            addLog(`✨ [기만적인 안락함]: 연기가 고통을 마비시킵니다. 미상의 체력이 ${gameState.smokeStack}만큼 회복됩니다.`, 'success');
+          } else {
+            let poisonDmg = gameState.smokeStack;
+            takePlayerDamage(poisonDmg, `🚨 [붉은 연기 포화]: 안락함의 대가가 시작됩니다! 유독 가스가 미상에게 ${poisonDmg}의 치명적인 피해를 입힙니다.`);
+          }
+        }
+      }
+
+      if (gameState.player.passives.some(p => p.id === 'refined_smoke')) {
+          gameState.player.hp = Math.min(gameState.player.maxHp, gameState.player.hp + 5);
+          addLog('✨ [정제된 붉은 연기]: 해독된 연기가 상처를 아물게 합니다. (+5 HP)', 'success');
+        }
+
+      showStage5HalfHpDialogueIfNeeded();
+
+      if (gameState.stage === 6 && !gameState.finalEventTriggered) {
+        if (gameState.bossPhase === 1) {
+          gameState.enemy.hp = Math.min(gameState.enemy.maxHp, gameState.enemy.hp + 5);
+          gameState.enemy.hp = Math.max(0, gameState.enemy.hp - 30);
+          gameState.enemy.spd = Math.max(1, gameState.enemy.spd - 1);
+          addLog('❄️ [뒤틀린 해방 - 나태 / 여정의 고통]: 눈보라 너머가 체력 +5, 체력 -30, 속도 -1을 동시에 겪습니다.', 'boss');
+        } else if (gameState.bossPhase === 2) {
+          gameState.enemy.hp = Math.min(gameState.enemy.maxHp, gameState.enemy.hp + 10);
+          gameState.enemy.def[0] += 5; gameState.enemy.def[1] += 5;
+          gameState.enemy.eva[0] += 3; gameState.enemy.eva[1] += 3;
+          gameState.enemy.spd = 15;
+          gameState.enemy.hp = Math.max(0, gameState.enemy.hp - 10);
+          gameState.player.hp = Math.max(0, gameState.player.hp - 10);
+          addLog('🌨️ [뒤틀린 해방 - 오만 / 거센 눈보라]: 보스가 체력 +10, 수비력 +5, 회피력 +3. 양쪽 체력 -10.', 'boss');
+        } else if (gameState.bossPhase === 3) {
+          gameState.enemy.atk[0] += 10; gameState.enemy.atk[1] += 10;
+          gameState.enemy.spd = 15;
+          gameState.enemy.hp = Math.max(0, gameState.enemy.hp - 20);
+          gameState.player.hp = Math.max(1, gameState.player.hp - 20);
+          addLog('🌨️ [뒤틀린 해방 - 분노 / 거센 눈보라]: 보스 공격력 +10. 양쪽 체력 -20. 미상은 열망으로 1 HP 아래로 떨어지지 않습니다.', 'boss');
+        }
+
+        if (gameState.enemy.hp <= stageData.finalEventThreshold) {
+          triggerWanderingFinaleEvent();
+          return;
+        }
+      }
+
+      if (gameState.enemy.hp <= 0) {
+        if (gameState.stage === 6) { triggerWanderingFinaleEvent(); return; }
+        triggerRewardPhase(); return;
+      }
+      if (gameState.player.hp <= 0) {
+        addLog('💀 정신력의 완전 붕괴... 여정이 끊어졌습니다.', 'fail');
+        setTimeout(() => { alert('게임 오버!'); location.reload(); }, 1000);
+        return;
+      }
+
+      decideEnemyAction();
+      updateUI();
+      
+      if (gameState.stage === 1) startTurnDialogue(); 
+      else {
+        if (gameState.stage === 4 && ((gameState.bossPhase === 1 && gameState.chargeTurn === 4) || (gameState.bossPhase === 2 && gameState.chargeTurn === 2))) {
+           addLog('🚨 [경고]: 다음 턴에 속도 차이에 따라 위력이 변하는 필살기 [임파스토]가 날아옵니다! 대응을 준비하십시오!', 'boss');
+        }
+
+        if (gameState.stage === 4 && gameState.bossPhase === 2 && (gameState.chargeTurn === 1 || gameState.chargeTurn === 2)) {
+          gameState.meditation = Math.min(2, gameState.meditation + 1);
+          const meditationHint = gameState.enemy.magicOverheated
+            ? `🔮 [기 모으기]: 예열 없이 명상에 돌입합니다! (마력 과열: 명상 중 피격 피해 +200%, 공격 피격 시 미상의 속도 증가 / 현재 스택: ${gameState.meditation})`
+            : `🔮 [기 모으기]: 마리가 명상에 돌입합니다. (공격 피격 시 미상의 속도 증가 / 현재 스택: ${gameState.meditation})`;
+          printDialogueSequentially([meditationHint], () => {
+            gameState.battlePhase = 'prepare'; setButtonsEnabled(true);
+          });
+        } else {
+          gameState.battlePhase = 'prepare'; setButtonsEnabled(true);
+        }
+      }
+    }
+
+    function triggerWanderingFinaleEvent() {
+      if (gameState.finalEventTriggered) return;
+      gameState.finalEventTriggered = true;
+      gameState.finalFinisherReady = true;
+      gameState.enemy.hp = Math.max(1, Math.round(gameState.enemy.maxHp * 0.2));
+      gameState.player.overdrive = 100;
+      gameState.battlePhase = 'prepare';
+      updateUI();
+      printDialogueSequentially([
+        '미상: "평생동안 닿지 못했던 친구를 짧은 시간에 찾았네. 내 친구이자 내 과거의 그림자가 너였어. 자, 이제 끝내보자고."',
+        '[시스템 로그]: 미상의 비기가 [방황의 마침표]로 변합니다. 모든 행동 버튼이 사라지고, 마지막 결착 버튼만 남습니다.'
+      ], () => {
+        renderWanderingFinisherUI();
+        gameState.battlePhase = 'prepare';
+      }, { manual: true });
+    }
+
+    function renderWanderingFinisherUI() {
+      const panel = document.getElementById('actionPanel');
+      panel.innerHTML = `
+        <button class="action-btn ultimate-btn" style="grid-column: span 4; min-height: 72px; font-size: 20px; border-color:#f0f0ff; background:rgba(60,60,90,0.95);" onclick="playerAction('finale')">
+          🔥 비기 - 방황의 마침표
+        </button>
+      `;
+    }
+
+    function playWanderingFinaleAnimation(callback) {
+      const imgElem = document.getElementById('playerImg');
+      const playerFrame = document.getElementById('playerFrame');
+      const enemyFrame = document.getElementById('enemyFrame');
+
+      if (!imgElem || !playerFrame) {
+        if (callback) callback();
+        return;
+      }
+
+      // 기존 공격/피격/회피 클래스와 자동 복귀 연출을 끊고, 결착 전용 스프라이트를 순서대로 보여줍니다.
+      playerFrame.classList.remove('action-attack', 'action-damaged', 'action-evade', 'finale-cinematic');
+      if (enemyFrame) enemyFrame.classList.remove('action-attack', 'action-damaged', 'action-evade', 'finale-cinematic');
+      void playerFrame.offsetWidth;
+
+      imgElem.src = 'images/Misang_wander_end_02_reveal.png';
+      playerFrame.classList.add('finale-cinematic');
+      addLog('🗡️ [방황의 마침표]: 미상이 조용히 모자를 벗고, 마지막 결착을 준비합니다.', 'story');
+
+      setTimeout(() => {
+        playerFrame.classList.remove('finale-cinematic');
+        void playerFrame.offsetWidth;
+        imgElem.src = 'images/Misang_wander_end_03_unsheath.png';
+        playerFrame.classList.add('finale-cinematic');
+        addLog('🗡️ 목검의 자루가 칼집처럼 밀려나며, 숨겨진 진검의 빛이 드러납니다.', 'story');
+      }, 750);
+
+      setTimeout(() => {
+        playerFrame.classList.remove('finale-cinematic');
+        void playerFrame.offsetWidth;
+        imgElem.src = 'images/Misang_wander_end_04_slash.png';
+        playerFrame.classList.add('action-attack');
+        if (enemyFrame) {
+          enemyFrame.classList.add('action-damaged');
+          setTimeout(() => enemyFrame.classList.remove('action-damaged'), 700);
+        }
+        addLog('❄️ 미상이 눈보라를 가르며, 자신의 과거를 향해 마지막 일격을 휘두릅니다.', 'success');
+      }, 1500);
+
+      setTimeout(() => {
+        playerFrame.classList.remove('action-attack', 'finale-cinematic');
+        if (callback) callback();
+      }, 2550);
+    }
+
+    function executeWanderingFinale() {
+      if (!gameState.finalEventTriggered) return;
+      gameState.battlePhase = 'resolve';
+      setButtonsEnabled(false);
+
+      playWanderingFinaleAnimation(() => {
+        gameState.enemy.hp = 0;
+        updateUI();
+        printDialogueSequentially([
+          '미상의 목검 칼날이 검집처럼 떨어져나가 진검이 되고, 눈보라 너머를 완전히 베어냈다.',
+          '지독했던 눈보라가 걷히고, 눈보라 너머의 미상은 조용히 눈 녹듯 사라지고, 환한 햇살이 구름 사이에서 드러났다.',
+          '과거의 친구이자 자신을 물리치고 솔레이랜드의 굴레를 뛰어넘었다. 결말이 어두울지라도, 스스로 선택하고 발버둥 친 당신의 여정은 그 자체로 눈부시게 가치 있었다.'
+        ], renderTrueEnding, { manual: true });
+      });
+    }
+
+    function showStage5HalfHpDialogueIfNeeded() {
+      if (gameState.stage !== 5 || gameState.enemy.hp <= 0 || gameState.enemy.hp > 90 || gameState.halfHpDialogueTriggeredStage5) return;
+      gameState.halfHpDialogueTriggeredStage5 = true;
+      addLog('붉은 연기: "자네는 어째서 그토록 필사적으로 출구를 향해 달리는가? 병실의 하얀 벽을 깨부수고 도망쳐 나온 이유가 고작... 이 허무한 놀이공원 끝에서 그분을 만나려는 겐가?"', 'story');
+      addLog('미상: "당신이 내 과거를 어떻게 아는 거지? 그나저나 그분이 누구야?"', 'story');
+      addLog('붉은 연기: "그곳에 서 있는 자는... 이미 모든 것을 놓아버린 채, 자신을 지우고 있는 슬픈 소년이라네. 자네의 친구이자, 혹은 자네가 마주해야 할... 낙원(솔레이랜드)의 진짜 주인이지."', 'story');
+      addLog('붉은 연기: "자네가 그토록 찾던 친구는 허상에 가까울지도 모르겠군. 평생 만화를 그리며 외롭게 살아왔으니."', 'story');
+      addLog('미상: "시끄러, 친구가 허상일지라도 끝에 뭐가 있는지는 내가 판단해."', 'story');
+    }
+
+    function triggerRewardPhase() {
+      gameState.battlePhase = 'reward';
+      setButtonsEnabled(false);
+      gameState.enemy.hp = 0;
+      updateUI();
+
+      let healAmount = Math.round(gameState.player.maxHp * 0.2);
+      gameState.player.hp = Math.min(gameState.player.maxHp, gameState.player.hp + healAmount);
+      addLog(`🎉 장 클리어 완료! 시련을 견뎌낸 의지로 미상의 정신력이 복구되었습니다. (+${healAmount} HP)`, 'success');
+
+      let endLines = [];
+      if (gameState.stage === 1) {
+        if (gameState.favor === 4) endLines.push('마리: "좋아, 배운 것만 잘 익힌다면 어렵지 않을 거야! 언젠가 다시 만나!"');
+        else endLines.push('마리: "흠... 반골 기질이 있는 거야? 뭐, 상관없지. 언젠가 다시 만나!"');
+        endLines.push('마리는 싱긋 웃으며 제압봉을 챙겨 퍼레이드 인형들 사이, 놀이공원의 깊은 황혼 속으로 걸어 들어갔다.');
+      } else if (gameState.stage === 2) {
+        endLines.push('토끼 인형은 완전히 침묵했다. 그가 품고 있던 지독한 끈기가 미상의 내면에 기묘한 흔적을 남겼다.');
+      } else if (gameState.stage === 3) {
+        endLines.push('늑대는 누군가의 부름을 듣자 고개를 떨구고, 자취를 감추었다.');
+      } else if (gameState.stage === 4) {
+        endLines.push('체력이 0이 된 마리는 마침내 안심한 듯 가녀린 미소를 지으며 무너져 내린다. 빛바랜 만화가 모자와 드레스 자락이 은은한 붉은 먼지로 승화합니다.');
+        endLines.push('마리: "의미가 있었던 걸까? 너도, 이 싸움도."');
+        endLines.push('미상: "꽤 힘들었지만 즐거웠어. 그거면 충분해."');
+        endLines.push('마리: "후훗... 그래. 그거면 됐어. 멈추지 마, 미상. 눈보라가 찾아와도..."');
+        endLines.push('마리는 안심하고 자취를 감추었다. 그녀의 마지막 온기와 계승 의지가 소년의 영혼에 스며들었다.');
+      } else if (gameState.stage === 5) {
+        endLines.push('붉은 연기는 더 이상 미상을 막아서지 않고 앙상한 손을 거두었다. 유독한 연기들이 흩어지며, 안경만이 미상의 모습을 비출 뿐이었다.');
+        endLines.push('붉은 연기: "결국 가겠다는 게로군... 후회 없기를 바라네."');
+        endLines.push('붉은 연기가 완전히 걷히며 출구로 향하는 마지막 통로가 드러났다.');
+      }
+      printDialogueSequentially(endLines, renderRewardsUI, { manual: true });
+    }
+
+    function renderRewardsUI() {
+      const panel = document.getElementById('actionPanel');
+      if (gameState.stage === 1) {
+        panel.innerHTML = `
+          <div class="reward-container">
+            <div class="reward-card" onclick="selectReward({id:'warmth', name:'작은 온기', effectText:'최대 체력 +20'}, 'stat', {maxHp: 20})">
+              <div class="reward-title">🎁 작은 온기</div><div class="reward-desc">효과: 최대 체력 +20<br>"짧은 만남이었지만 기묘한 온기가 느껴졌다."</div>
+            </div>
+            <div class="reward-card" onclick="selectReward({id:'baton', name:'마리의 제압봉', effectText:'공격력 +9'}, 'stat', {atk: 9})">
+              <div class="reward-title">🎁 마리의 제압봉</div><div class="reward-desc">효과: 공격력 +9<br>"왜인지 모르겠지만 그녀를 쫓아가 보니 땅에 떨어져 있었다."</div>
+            </div>
+            <div class="reward-card" onclick="selectReward({id:'weakness_insight', name:'약점 간파!', effectText:'적 회피 시도 저격 시 위력 증가'}, 'passive')">
+              <div class="reward-title">🎁 약점 간파!</div><div class="reward-desc">효과: 적이 회피를 시도할 때 공격 위력 +${gameState.favor * 4}(호감도X4)<br>"마리의 완벽한 기동 제어에서 영감을 느꼈다."</div>
+            </div>
+          </div>
+        `;
+      } else if (gameState.stage === 2) {
+        // 지독한 끈기 보상 상향(4->12)
+        panel.innerHTML = `
+          <div class="reward-container">
+            <div class="reward-card" onclick="selectReward({id:'persistence', name:'지독한 끈기', effectText:'방어 성능 수치 +12'}, 'stat', {def: 12})">
+              <div class="reward-title">🎁 지독한 끈기</div><div class="reward-desc">효과: 방어력 +12<br>"토끼 인형이 마지막까지 쥐고 있던 지독한 인내심의 조각을 흡수했다."</div>
+            </div>
+            <div class="reward-card" onclick="selectReward({id:'mask_piece', name:'인형탈 조각', effectText:'정신력 즉시 절반 회복'}, 'stat', {healFull: true})">
+              <div class="reward-title">🎁 인형탈 조각</div><div class="reward-desc">효과: 체력 50% 즉시 회복<br>"인형탈의 천조각, 피투성이지만 쥐고 있으면 마음이 편안해진다."</div>
+            </div>
+            <div class="reward-card" onclick="selectReward({id:'twisted_counter', name:'뒤틀린 반격', effectText:'위기 시 피해량 50% 반사'}, 'passive')">
+              <div class="reward-title">🎁 뒤틀린 반격</div><div class="reward-desc">효과: 체력이 50% 이하일 때 피격 시 피해의 50%를 적에게 되돌려줌<br>"타인에게 자신의 고통을 강제로 나누는 불합리한 감각."</div>
+            </div>
+          </div>
+        `;
+      } else if (gameState.stage === 3) {
+        panel.innerHTML = `
+          <div class="reward-container">
+            <div class="reward-card" onclick="selectReward({id:'hungry_spirit', name:'굶주린 투지', effectText:'위기 상황 돌입 시 속도 및 공격 증폭'}, 'passive')">
+              <div class="reward-title">🎁 굶주린 투지</div><div class="reward-desc">효과: 자신의 체력이 50% 이하일 때 속도+2, 공격력+10<br>"벼랑 끝에 몰렸을 때 더욱 강해지는 파괴적인 집념."</div>
+            </div>
+            <div class="reward-card" onclick="selectReward({id:'sharp_rib', name:'날카로운 갈비뼈', effectText:'생존력 및 공격 계수 균형 가산'}, 'stat', {maxHp: 10, atk: 6})">
+              <div class="reward-title">🎁 날카로운 갈비뼈</div><div class="reward-desc">효과: 최대 체력 +10, 공격력 +6<br>"앙상하게 남아 있던 늑대의 뼈 조각. 무기로 쓰기에 충분하다."</div>
+            </div>
+            <div class="reward-card" onclick="selectReward({id:'hungry_loneliness', name:'굶주림의 고독', effectText:'상한 위력 대폭 해금 및 페널티 부여'}, 'passive', {atkMaxLimit: 30})">
+              <div class="reward-title">🎁 굶주림의 고독</div>
+              <div class="reward-desc">효과: 공격력 최댓값 +30 / 방어 또는 회피 시 체력 -10 페널티<br>"스스로를 갉아먹으면서도 주변을 황폐화시키는 지독한 고독."</div>
+            </div>
+          </div>
+        `;
+      } else if (gameState.stage === 4) {
+        panel.innerHTML = `
+          <div class="reward-container" style="grid-template-columns: 1fr;">
+            <div class="reward-card" style="text-align: center;" onclick="selectReward({id:'impasto_replica', name:'임파스토 - 레플리카', effectText:'오버드라이브 각성 및 마법소년 해금'}, 'passive')">
+              <div class="reward-title" style="font-size:16px;">✨ [임파스토 - 레플리카] 비기 각성 계승</div>
+              <div class="reward-desc" style="font-size:12px; margin-top:5px;">
+                효과: 미상의 비기(오버드라이브)가 마리의 연출 기술을 모방하여 진화합니다.<br>
+                성능: Overdrive 100% 사용 시 기본 위력 40 고정 및 속도가 적보다 높을 경우 [속도 차 * 20] 추가 타격 처리 후, 가한 총피해량의 50%를 자신의 체력으로 즉시 흡수 회복합니다.
+              </div>
+            </div>
+          </div>
+        `;
+      } else if (gameState.stage === 5) {
+        panel.innerHTML = `
+          <div class="reward-container">
+            <div class="reward-card" onclick="selectReward({id:'dusk_remnant', name:'어스름의 잔재', effectText:'최대 체력 +15'}, 'stat', {maxHp: 15})">
+              <div class="reward-title">🎁 어스름의 잔재</div>
+              <div class="reward-desc">효과: 미상의 최대 체력 +15<br>"달콤했던 기만을 뿌리치고 나아간 소년의 발걸음에 처절한 현실의 저항력이 깃들었다."</div>
+            </div>
+            <div class="reward-card" onclick="selectReward({id:'refined_smoke', name:'정제된 붉은 연기', effectText:'매턴 체력 5 회복'}, 'passive')">
+              <div class="reward-title">🎁 정제된 붉은 연기</div>
+              <div class="reward-desc">효과: 매 턴 종료 시 체력 5 회복<br>"연기를 정제하더니 독소가 사라진 대신 치유 효과도 줄어들었다. 미래의 독이 현재의 약이었나?"</div>
+            </div>
+            <div class="reward-card" onclick="selectReward({id:'spare_glasses', name:'예비 안경', effectText:'공격/회피력 -5, 회피력 -15, 방어력 +35'}, 'stat', {atk: -5, eva: -15, def: 35})">
+              <div class="reward-title">🎁 예비 안경</div>
+              <div class="reward-desc">효과: 공격력 -5, 회피력 -15, 방어력 +35<br>"붉은 연기의 또 다른 안경, 쓰고 나면 앞이 매우 흐릿하고 어지럽다."</div>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    function selectReward(passiveObj, type, statObj) {
+      // 💡 type에 상관없이 statObj가 있으면 스탯을 무조건 증가시킴
+      if (statObj) {
+        if (statObj.maxHp) { gameState.player.maxHp += statObj.maxHp; gameState.player.hp += statObj.maxHp; }
+        if (statObj.atk) { gameState.player.baseAtk[0] += statObj.atk; gameState.player.baseAtk[1] += statObj.atk; }
+        if (statObj.def) { gameState.player.baseDef[0] += statObj.def; gameState.player.baseDef[1] += statObj.def; }
+        if (statObj.eva) { gameState.player.baseEva[0] += statObj.eva; gameState.player.baseEva[1] += statObj.eva; }
+        if (statObj.spd) { gameState.player.spd += statObj.spd; }
+        if (statObj.healFull) { gameState.player.hp = Math.min(gameState.player.maxHp, gameState.player.hp + Math.round(gameState.player.maxHp * 0.5)); }
+        if (statObj.atkMaxLimit) { gameState.player.baseAtk[1] += statObj.atkMaxLimit; }
+      }
+      
+      // 💡 type이 'passive'일 때만 패시브 배열에 추가
+      if (type === 'passive') {
+        if (gameState.player.passives.length >= 4) {
+          gameState.pendingPassive = passiveObj;
+          renderPassiveSwapUI(); return; 
+        }
+        gameState.player.passives = [...gameState.player.passives, passiveObj];
+      }
+
+      addLog(`✨ 내면의 무의식 속에 [${passiveObj.name}]과의 결합을 완료했습니다.`, 'success');
+      if (passiveObj.id === 'impasto_replica') {
+        addLog('✨ 미상의 비기 버튼이 [임파스토 - 레플리카]로 각성했습니다.', 'success');
+      }
+      if (gameState.stage >= 6) renderTrueEnding();
+      else { gameState.stage++; initStage(); }
+    }
+
+    function renderPassiveSwapUI() {
+      const panel = document.getElementById('actionPanel');
+      let html = `<div style="grid-column: span 4; background: rgba(30,10,10,0.9); padding: 15px; border: 1px dashed #ff4444; border-radius: 6px; text-align: center;">`;
+      html += `<h4 style="color: #ff4444; margin: 0 0 10px 0;">⚠️ 패시브 수용량(4개) 초과! 교체할 패시브를 선택하세요.</h4>`;
+      html += `<p style="font-size: 13px; color: #ddd; margin-bottom: 15px;">얻으려는 패시브: <span style="color:#ba7be6;">[${gameState.pendingPassive.name}] ${gameState.pendingPassive.effectText}</span></p>`;
+      html += `<div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px;">`;
+      
+      gameState.player.passives.forEach((p, idx) => {
+        html += `<button class="action-btn" style="border-color: #ff8888; font-size:12px; padding: 10px;" onclick="swapPassive(${idx})">🗑️ [${p.name}] 버리기</button>`;
+      });
+      
+      html += `</div><button class="action-btn" style="margin-top: 10px; width: 100%; border-color: #888;" onclick="swapPassive(-1)">✋ 새로운 패시브 포기하기</button></div>`;
+      panel.innerHTML = html;
+    }
+
+    function swapPassive(idx) {
+      if (idx === -1) {
+        addLog(`선택을 포기하여 새로운 패시브 [${gameState.pendingPassive.name}]이 무의식 속으로 사라졌습니다.`, 'info');
+      } else {
+        let removed = gameState.player.passives[idx];
+        const newPassives = [...gameState.player.passives];
+        newPassives[idx] = gameState.pendingPassive;
+        gameState.player.passives = newPassives;
+        addLog(`📜 기존 패시브 [${removed.name}]을(를) 지우고 [${gameState.pendingPassive.name}]을(를) 완벽히 흡수했습니다.`, 'success');
+      }
+      gameState.pendingPassive = null;
+      updateUI();
+      if (gameState.stage >= 6) renderTrueEnding();
+      else { gameState.stage++; initStage(); }
+    }
+
+    function renderTrueEnding() {
+      gameState.battlePhase = 'ending';
+      const panel = document.getElementById('actionPanel');
+      panel.innerHTML = `
+        <div style="grid-column: span 4; text-align:center; padding: 30px; border: 2px solid #f0f0ff; background: rgba(10,14,22,0.96); border-radius: 6px;">
+          <h3 style="color:#f0f0ff; margin: 0 0 10px 0; font-size:22px;">🏁 True End - 눈보라 너머</h3>
+          <p style="font-size:14px; color:#ddd; margin:0 0 20px 0; line-height:1.75;">
+            지독했던 눈보라가 걷히고, 솔레이랜드의 정문 너머로 진짜 세상의 빛이 쏟아져 들어옵니다.<br>
+            결말이 어두울지라도, 스스로 선택하고 발버둥 친 나의 여정은 그 자체로 눈부시게 가치 있었습니다.
+          </p>
+          <button onclick="location.reload()" style="padding:12px 40px; font-weight:bold; cursor:pointer; background:#222; border:1px solid #777; color:#fff; border-radius:4px;">기억 리셋 후 다시 플레이하기</button>
+        </div>
+      `;
+    }
+
+    function renderTrialEnding() {
+      renderTrueEnding();
+    }
+
+    initStage();
+    updateUI();
+    // 제작 김탐정
+  </script>
+</body>
+</html>
